@@ -1,0 +1,53 @@
+# Ma Maison
+
+App web familiale (mobile d'abord, en français) pour gérer la maison à plusieurs : courses, menu de la semaine, recettes, papiers (avec photos), budget, abonnements, stock, entretien, liste « À faire ». Comptes e-mail + mot de passe, foyers partagés avec code d'invitation, synchro en direct.
+
+## Contenu du dépôt
+
+| Fichier | Rôle |
+|---|---|
+| `app/index.html` | L'app complète (un seul fichier HTML : CSS + JS) |
+| `supabase/schema.sql` | Tables, fonctions, sécurité (RLS), temps réel et stockage photos |
+
+## Où tourne l'app
+
+| Élément | Valeur |
+|---|---|
+| Supabase — projet | **ma-maison**, id `iinnhbzrjcehcwljygnz`, région eu-west-3 |
+| URL API | `https://iinnhbzrjcehcwljygnz.supabase.co` |
+| Netlify — site | **ma-maison-foyer** → https://ma-maison-foyer.netlify.app |
+
+Le site Netlify ne contient qu'un **lanceur** : à chaque ouverture il lit la table `public.app_code`
+(`/rest/v1/app_code?select=body&order=part.asc`, clé anon), concatène les morceaux et affiche le résultat.
+Il garde une copie dans `localStorage` (`maison-app-code`) pour marcher hors ligne.
+
+**Pour mettre à jour l'app, on modifie la table `app_code` — jamais de redéploiement Netlify**
+(l'offre gratuite limite le nombre de mises en ligne).
+
+`app/index.html` = la concaténation exacte de `app_code`. Vérification :
+
+```sql
+select md5(string_agg(body,'' order by part)) from public.app_code;
+```
+doit donner le même résultat que `md5sum app/index.html`.
+
+### Modifier le code en ligne
+- Petite modif : `update public.app_code set body = replace(body, $a$ancien$a$, $b$nouveau$b$), updated_at = now() where part = N;`
+  (vérifier avant que l'ancien texte n'apparaît qu'une fois).
+- Toujours revérifier l'empreinte md5 et que le JavaScript reste valide : une erreur = page blanche pour toute la famille.
+- Une sauvegarde de la version précédente est gardée dans `private.app_code_backup`.
+
+## Structure du code
+- `S` = données du foyer par collection ; `put(col,id,data)` / `del(col,id)` écrivent dans `entries`.
+- `VIEWS`, `RENDER`, `FAB`, `SUB` = écrans ; `ACT` = actions (attributs `data-a`) ; `form({...})` = feuilles de saisie.
+- `sw(col,id,html)` = ligne qu'on peut glisser vers la gauche pour la supprimer.
+- Photos des papiers : bucket Storage privé `papers`, chemin `<id foyer>/<id>.jpg`, images réduites à 1600 px (JPEG ~70 %) avant envoi ; liste des chemins dans `data.photos`.
+
+## Réglages Supabase Auth (faits à la main)
+- « Confirm email » désactivé.
+- Site URL = `https://ma-maison-foyer.netlify.app`.
+
+## Idées pas encore faites
+- Mode « scanner » : recadrage du document + export PDF léger.
+- Bouton « Installer l'app » / aide « Sur l'écran d'accueil ».
+- Fermer les inscriptions une fois la famille inscrite.
