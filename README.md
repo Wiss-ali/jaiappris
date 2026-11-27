@@ -42,6 +42,8 @@ doit donner le même résultat que `md5sum app/index.html`.
 - `VIEWS`, `RENDER`, `FAB`, `SUB` = écrans ; `ACT` = actions (attributs `data-a`) ; `form({...})` = feuilles de saisie.
 - Design : style « verre liquide » (iOS 26), titres en Bricolage Grotesque, tuiles bento colorées, animations douces (`main.enter`).
 - Tâches : `rep` (d1, d2, w1, m1) = habitude ; cocher crée une copie « faite » (`habitOf`) et avance la date (`nextRep`).
+- En-têtes : `SCENES.svg(clé)` dessine les paysages (peinture chinoise) en SVG, sceau `SEAL`, police Ma Shan Zheng.
+- Scanner : `openScanner` (caméra + cadre A4/Carte/Ticket, filtre document) et `pdfFromJpegs` (PDF fait maison) ; PDF rangés dans `data.photos` (.pdf).
 - `sw(col,id,html)` = ligne qu'on peut glisser vers la gauche pour la supprimer.
 - Photos des papiers : bucket Storage privé `papers`, chemin `<id foyer>/<id>.jpg`, images réduites à 1600 px (JPEG ~70 %) avant envoi ; liste des chemins dans `data.photos`.
 
