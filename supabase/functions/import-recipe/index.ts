@@ -79,14 +79,24 @@ Deno.serve(async (req) => {
     if (!/^https?:$/.test(u.protocol) || badHost(u.hostname)) return json({ error: "Lien non autorisé" }, 400);
 
     const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 12000);
-    const r = await fetch(u.href, {
-      signal: ctl.signal, redirect: "follow",
-      headers: {
-        "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
-        "Accept": "text/html,application/xhtml+xml", "Accept-Language": "fr-FR,fr;q=0.9",
-      },
-    });
-    if (!r.ok || !r.body) { clearTimeout(tm); return json({ error: `Page inaccessible (${r.status})` }, 502); }
+    // Redirections suivies à la main pour revérifier chaque adresse (pas d'accès au réseau interne)
+    let r: Response | null = null;
+    for (let hop = 0; hop < 4; hop++) {
+      r = await fetch(u.href, {
+        signal: ctl.signal, redirect: "manual",
+        headers: {
+          "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
+          "Accept": "text/html,application/xhtml+xml", "Accept-Language": "fr-FR,fr;q=0.9",
+        },
+      });
+      const loc = r.status >= 300 && r.status < 400 ? r.headers.get("location") : null;
+      if (!loc) break;
+      try { u = new URL(loc, u); } catch { clearTimeout(tm); return json({ error: "Lien invalide" }, 400); }
+      if (!/^https?:$/.test(u.protocol) || badHost(u.hostname)) { clearTimeout(tm); return json({ error: "Lien non autorisé" }, 400); }
+      r = null;
+    }
+    if (!r || !r.ok || !r.body) { clearTimeout(tm); return json({ error: `Page inaccessible (${r ? r.status : "trop de redirections"})` }, 502); }
+    if (!/html|xml/i.test(r.headers.get("content-type") || "text/html")) { clearTimeout(tm); return json({ error: "Ce lien n’est pas une page de recette" }, 400); }
     const reader = r.body.getReader(); const chunks: Uint8Array[] = []; let size = 0;
     while (true) { const { done, value } = await reader.read(); if (done) break; size += value.length; chunks.push(value); if (size > 4e6) break; }
     clearTimeout(tm);

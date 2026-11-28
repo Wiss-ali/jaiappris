@@ -147,3 +147,89 @@ on conflict (id) do nothing;
 create policy "papiers lecture"     on storage.objects for select to authenticated using (bucket_id = 'papers' and private.is_member(private.path_house(name)));
 create policy "papiers ajout"       on storage.objects for insert to authenticated with check (bucket_id = 'papers' and private.is_member(private.path_house(name)));
 create policy "papiers suppression" on storage.objects for delete to authenticated using (bucket_id = 'papers' and private.is_member(private.path_house(name)));
+
+-- ───────── Durcissement de sécurité (appliqué le 28/11/2026) ─────────
+create or replace function private.path_house(p text) returns uuid
+language sql immutable set search_path = '' as $$
+  select case when split_part(p,'/',1) ~ '^[0-9a-f-]{36}$' then split_part(p,'/',1)::uuid end
+$$;
+
+-- Droits minimaux (RLS reste active en plus)
+revoke all on public.households, public.members, public.entries from anon;
+revoke truncate, references, trigger on public.households, public.members, public.entries, public.app_code from anon, authenticated;
+revoke insert, update, delete on public.app_code from anon, authenticated;
+revoke insert, delete on public.households from authenticated;
+revoke insert on public.members from authenticated;
+-- seules colonnes modifiables : households.name et members.display_name
+revoke update on public.households, public.members from authenticated;
+grant update (name) on public.households to authenticated;
+grant update (display_name) on public.members to authenticated;
+
+revoke execute on function public.new_code(), public.touch_entry() from public, anon, authenticated;
+revoke execute on function private.path_house(text), private.is_member(uuid), private.is_owner(uuid) from public, anon;
+revoke execute on function public.create_household(text,text), public.join_household(text,text), public.regenerate_code(uuid) from public, anon;
+grant execute on function private.path_house(text), private.is_member(uuid), private.is_owner(uuid) to authenticated;
+grant execute on function public.create_household(text,text), public.join_household(text,text), public.regenerate_code(uuid) to authenticated;
+
+-- L'auteur d'une donnée est toujours l'utilisateur connecté
+create or replace function public.touch_entry() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  new.updated_at := now();
+  new.updated_by := auth.uid();
+  if tg_op = 'INSERT' then new.created_by := auth.uid(); else new.created_by := old.created_by; end if;
+  return new;
+end $$;
+
+-- 256 Ko maximum par donnée
+alter table public.entries add constraint entries_data_size check (pg_column_size(data) <= 262144);
+
+-- Anti force brute sur les codes d'invitation (8 essais ratés / heure) et 5 foyers max par personne
+create table if not exists private.join_fails (user_id uuid not null, at timestamptz not null default now());
+create index if not exists join_fails_user_at on private.join_fails (user_id, at);
+revoke all on private.join_fails from public, anon, authenticated;
+
+create or replace function public.join_household(p_code text, p_display text) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare h uuid;
+begin
+  if auth.uid() is null then raise exception 'non_connecte'; end if;
+  if (select count(*) from private.join_fails f where f.user_id = auth.uid() and f.at > now() - interval '1 hour') >= 8 then
+    raise exception 'trop_essais';
+  end if;
+  select id into h from public.households where invite_code = upper(trim(p_code));
+  if h is null then
+    insert into private.join_fails (user_id) values (auth.uid());
+    delete from private.join_fails f where f.at < now() - interval '1 day';
+    return null;
+  end if;
+  insert into public.members (household_id, user_id, display_name)
+    values (h, auth.uid(), left(coalesce(nullif(trim(p_display), ''), 'Membre'), 40))
+    on conflict do nothing;
+  return h;
+end $$;
+
+create or replace function public.create_household(p_name text, p_display text) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare h uuid;
+begin
+  if auth.uid() is null then raise exception 'non_connecte'; end if;
+  if (select count(*) from public.households x where x.created_by = auth.uid()) >= 5 then raise exception 'trop_de_foyers'; end if;
+  insert into public.households (name, invite_code, created_by)
+    values (left(trim(p_name), 60), public.new_code(), auth.uid())
+    returning id into h;
+  insert into public.members (household_id, user_id, display_name, role)
+    values (h, auth.uid(), left(coalesce(nullif(trim(p_display), ''), 'Moi'), 40), 'owner');
+  return h;
+end $$;
+
+drop policy if exists "changer mon nom" on public.members;
+create policy "changer mon nom" on public.members for update to authenticated
+  using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+drop policy if exists "quitter ou retirer" on public.members;
+create policy "quitter ou retirer" on public.members for delete to authenticated
+  using ((user_id = (select auth.uid()) and role <> 'owner') or (private.is_owner(household_id) and user_id <> (select auth.uid())));
+
+create index if not exists entries_created_by_idx on public.entries (created_by);
+create index if not exists entries_updated_by_idx on public.entries (updated_by);
+create index if not exists households_created_by_idx on public.households (created_by);

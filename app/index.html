@@ -2,6 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: mediastream:; connect-src 'self' https://iinnhbzrjcehcwljygnz.supabase.co wss://iinnhbzrjcehcwljygnz.supabase.co https://www.themealdb.com https://static.data.gouv.fr; manifest-src 'self' data:; worker-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -45,9 +47,8 @@ html{background:var(--bg)}
 
 .top{position:relative;color:#fff;padding:calc(14px + env(safe-area-inset-top)) 20px 50px;min-height:calc(250px + env(safe-area-inset-top));display:flex;flex-direction:column;justify-content:flex-end;background:#2b2a2e;overflow:hidden;isolation:isolate}
 .top.sub{min-height:calc(200px + env(safe-area-inset-top))}
-.top::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--img) center/cover no-repeat;transform:scale(1.04);animation:kb 18s ease-out both}
+.top::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--img) center/cover no-repeat;}
 .top::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgb(0 0 0/.42) 0%,rgb(0 0 0/.06) 34%,rgb(0 0 0/.18) 58%,rgb(0 0 0/.66) 100%),var(--ov)}
-@keyframes kb{from{transform:scale(1.12)}to{transform:scale(1.04)}}
 .top .row1{position:absolute;top:calc(12px + env(safe-area-inset-top));left:16px;right:16px;display:flex;align-items:center;gap:10px;min-height:44px}
 .top h1{font:700 clamp(32px,9vw,42px)/1.05 'Bricolage Grotesque',system-ui,sans-serif;margin:0 0 6px;text-wrap:balance;letter-spacing:-.01em;text-shadow:0 2px 16px rgb(0 0 0/.25)}
 .top p{margin:0;font-size:15px;font-weight:500;opacity:.92}
@@ -222,9 +223,6 @@ nav.tabs svg{padding:3px 12px;width:48px;height:30px;transition:background .2s}
 --spring:cubic-bezier(.34,1.56,.64,1);--ease:cubic-bezier(.2,.8,.2,1)}
 body{background:radial-gradient(120% 60% at 100% 0%,light-dark(rgb(37 99 235/.07),rgb(37 99 235/.10)),transparent 60%),radial-gradient(90% 50% at 0% 100%,light-dark(rgb(124 58 237/.05),rgb(124 58 237/.08)),transparent 60%),var(--bg);background-attachment:fixed;letter-spacing:-.005em}
 main{background:var(--bg);border-radius:32px 32px 0 0;margin-top:-32px;padding:20px 14px 0}
-.top{padding-bottom:56px}
-.top h1{font-weight:800;letter-spacing:-.035em;font-size:clamp(36px,10vw,48px)}
-.top::after{background:linear-gradient(180deg,rgb(0 0 0/.38) 0%,rgb(0 0 0/0) 30%,rgb(0 0 0/.12) 55%,rgb(0 0 0/.62) 100%),var(--ov)}
 .back,.sync{background:rgb(255 255 255/.16);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border:1px solid rgb(255 255 255/.28);box-shadow:inset 0 1px 0 rgb(255 255 255/.35),0 4px 16px rgb(0 0 0/.12)}
 .back{border-radius:50%}
 .card,.list,.tile,.day,.wk,.add,.search{border-radius:var(--r)}
@@ -378,7 +376,6 @@ div.mealimg.mart em{font-size:84px}
 .scan-flash.on{animation:flash .35s ease-out}
 @keyframes flash{0%{opacity:.85}to{opacity:0}}
 .scan-busy{position:absolute;inset:0;display:grid;place-items:center;background:rgb(0 0 0/.55);font-weight:700}
-.scan-err{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px;text-align:center}
 .pht.pdf{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:6px}
 .pht.pdf .pb{font-size:10.5px;font-weight:800;color:#fff;background:var(--bad);padding:2px 7px;border-radius:99px;position:relative;z-index:1}
 .pht.pdf.noimg{background:var(--brand-soft);color:var(--brand-d);justify-content:center;gap:6px}
@@ -398,7 +395,7 @@ div.mealimg.mart em{font-size:84px}
   url: "https://iinnhbzrjcehcwljygnz.supabase.co",
   anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlpbm5oYnpyamNlaGN3bGp5Z256Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2MDIzODEsImV4cCI6MjExMTE3ODM4MX0.fvfH-rM6GJGHECxJba9Z1ll6S9JFNLHPYIXiWBbkLfo"
 };</script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
 <script>
 {
 
@@ -416,6 +413,7 @@ const fdate=(s,o={weekday:'short',day:'numeric',month:'short'})=>s?parse(s).toLo
 const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
 const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)?n:0};
 const cap=s=>String(s).replace(/^./,c=>c.toUpperCase());
+const safeUrl=u=>/^https?:\/\//i.test(String(u||'').trim())?String(u).trim():'';
 const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
 
 const P={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
@@ -456,7 +454,7 @@ const house=()=>houses.find(h=>h.id===hid)||{};
 const isOwner=()=>house().role==='owner';
 const memberName=id=>{const m=members.find(x=>x.user_id===id);return m?(m.user_id===me?'toi':m.display_name||'Membre'):''};
 
-const FR={'Invalid login credentials':'E-mail ou mot de passe incorrect.','User already registered':'Un compte existe déjà avec cet e-mail.','Email not confirmed':'Confirme d’abord ton e-mail (regarde ta boîte de réception).','code_invalide':'Ce code d’invitation n’existe pas.','Unable to validate email address: invalid format':'Adresse e-mail invalide.'};
+const FR={'Invalid login credentials':'E-mail ou mot de passe incorrect.','User already registered':'Un compte existe déjà avec cet e-mail.','Email not confirmed':'Confirme d’abord ton e-mail (regarde ta boîte de réception).','code_invalide':'Ce code d’invitation n’existe pas.','trop_essais':'Trop d’essais de code : réessaie dans une heure.','trop_de_foyers':'Tu as déjà créé 5 foyers, c’est le maximum.','Unable to validate email address: invalid format':'Adresse e-mail invalide.'};
 const frErr=e=>{const m=(e&&(e.message||e.error_description))||String(e||'');if(/least 6|at least/i.test(m))return 'Mot de passe trop court (6 caractères minimum).';if(/rate limit/i.test(m))return 'Trop d’essais, réessaie dans quelques minutes.';if(/fetch|network/i.test(m))return 'Pas de connexion internet.';for(const k in FR)if(m.includes(k))return FR[k];return m||'Une erreur est survenue.'};
 
 const rowToObj=r=>({...(r.data||{}),id:r.id,_by:r.created_by});
@@ -562,14 +560,14 @@ return `${pendingCode?`<div class="banner">Tu as été invité à rejoindre un f
 <form class="card" id="authf" novalidate>
 ${sign?`<label class="fld"><span>Ton prénom</span><input name="name" autocomplete="given-name" required maxlength="40" placeholder="ex : Sarah" value="${esc(authName)}"></label>`:''}
 <label class="fld"><span>E-mail</span><input name="email" type="email" autocomplete="email" inputmode="email" required autocapitalize="off" value="${esc(authEmail)}"></label>
-<label class="fld"><span>Mot de passe</span><input name="password" type="password" autocomplete="${sign?'new-password':'current-password'}" required minlength="6" placeholder="${sign?'6 caractères minimum':''}"></label>
+<label class="fld"><span>Mot de passe</span><input name="password" type="password" autocomplete="${sign?'new-password':'current-password'}" required minlength="${sign?8:6}" placeholder="${sign?'8 caractères minimum':''}"></label>
 ${authErr?`<p class="err">${esc(authErr)}</p>`:''}${authMsg?`<p class="okmsg">${esc(authMsg)}</p>`:''}
 <button class="btn wide" ${busy?'disabled':''}>${busy?'Patiente…':sign?'Créer mon compte':'Se connecter'}</button>
 ${!sign?`<button type="button" class="link" data-a="forgot">Mot de passe oublié ?</button>`:''}
 </form>
 <p class="note">Tu restes connecté sur ce téléphone jusqu’à ce que tu te déconnectes.</p>`;
 }
-function vRecovery(){return `<form class="card" id="recf"><h2>Nouveau mot de passe</h2><label class="fld"><span>Mot de passe</span><input name="password" type="password" autocomplete="new-password" minlength="6" required placeholder="6 caractères minimum"></label>${authErr?`<p class="err">${esc(authErr)}</p>`:''}<button class="btn wide" ${busy?'disabled':''}>Enregistrer</button></form>`}
+function vRecovery(){return `<form class="card" id="recf"><h2>Nouveau mot de passe</h2><label class="fld"><span>Mot de passe</span><input name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="8 caractères minimum"></label>${authErr?`<p class="err">${esc(authErr)}</p>`:''}<button class="btn wide" ${busy?'disabled':''}>Enregistrer</button></form>`}
 function vHousehold(){
 const nm=meMeta.name||'';
 return `${authErr?`<div class="banner">${esc(authErr)}</div>`:''}
@@ -728,12 +726,12 @@ ${a.length?`<div class="dgrid">${a.slice(0,lim).map(r=>{const [e,col]=mcat(r.c);
 <p class="credit">Recettes de chefs <a href="https://www.data.gouv.fr/datasets/recettes-de-chefs-pour-professionnels" target="_blank" rel="noopener">METRO France</a> (Licence Ouverte) · sans porc ni alcool</p>`}
 /* ── Import d'une recette par lien (relais Supabase « import-recipe ») ── */
 function recPreview(o){const ings=o.ingredients||[],st=o.steps||[];const saved=S.recipes.find(r=>r.src===o.src);
-openSheet(`${o.img?`<img class="mealimg" src="${esc(o.img)}" alt="" onerror="this.remove()">`:o.art?`<div class="mealimg mart" style="--mc:${o.art[1]}"><em>${o.art[0]}</em></div>`:''}<h2>${esc(o.name)}</h2><div style="display:flex;gap:8px;flex-wrap:wrap;margin:-6px 0 12px">${(o.chips||[]).map(c=>`<span class="chip">${esc(c)}</span>`).join('')}</div>
+openSheet(`${safeUrl(o.img)?`<img class="mealimg" src="${esc(safeUrl(o.img))}" referrerpolicy="no-referrer" alt="" onerror="this.remove()">`:o.art?`<div class="mealimg mart" style="--mc:${o.art[1]}"><em>${o.art[0]}</em></div>`:''}<h2>${esc(o.name)}</h2><div style="display:flex;gap:8px;flex-wrap:wrap;margin:-6px 0 12px">${(o.chips||[]).map(c=>`<span class="chip">${esc(c)}</span>`).join('')}</div>
 ${o.serv?`<div class="pstep"><b>Pour</b><div class="step"><button type="button" id="pm" aria-label="Moins de personnes">${ic('minus',18)}</button><b id="pn">${o.serv}</b><button type="button" id="pp" aria-label="Plus de personnes">${ic('plus',18)}</button></div><span>personne(s)</span></div>`:''}
 <b>Ingrédients</b><div id="ping" style="margin:6px 0 14px"></div>
 ${st.length?`<details class="instr" ${o.openSteps?'open':''}><summary>Préparation (${st.length} étape${st.length>1?'s':''})</summary><ol>${st.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></details>`:''}
 <div class="acts"><button class="btn" id="psave" ${saved?'disabled':''}>${ic(saved?'check':'book',18)} ${saved?'Dans mon carnet':'Ajouter au carnet'}</button><button class="btn ghost" id="pshop">${ic('cart',18)} Aux courses</button></div>
-<div class="acts">${o.url?`<a class="btn ghost" href="${esc(o.url)}" target="_blank" rel="noopener">Voir la source</a>`:''}<button class="btn ghost" id="pclose">Fermer</button></div>${o.credit?`<p class="credit">${o.credit}</p>`:''}`,sh=>{
+<div class="acts">${safeUrl(o.url)?`<a class="btn ghost" href="${esc(safeUrl(o.url))}" target="_blank" rel="noopener">Voir la source</a>`:''}<button class="btn ghost" id="pclose">Fermer</button></div>${o.credit?`<p class="credit">${o.credit}</p>`:''}`,sh=>{
 let n=o.serv||0;const cur=()=>o.scale?o.scale(n):ings;
 const draw=()=>{sh.querySelector('#ping').innerHTML=cur().map(x=>`<div class="ing">${ic('check',16)}<span>${esc(x)}</span></div>`).join('')||'<p class="qty">Aucun ingrédient</p>';const pn=sh.querySelector('#pn');if(pn)pn.textContent=n};draw();
 const pm=sh.querySelector('#pm'),pp=sh.querySelector('#pp');if(pm){pm.onclick=()=>{if(n>1){n--;draw()}};pp.onclick=()=>{if(n<50){n++;draw()}}}
@@ -748,7 +746,7 @@ const q=ui.q.trim().toLowerCase();
 const a=S.recipes.filter(r=>!q||r.name.toLowerCase().includes(q)||(r.ingredients||[]).some(i=>i.toLowerCase().includes(q))).sort((a,b)=>a.name.localeCompare(b.name,'fr'));
 return seg+`<button class="btn ghost wide imp" data-a="importLink">${ic('share',18)} Importer une recette depuis un lien</button>
 <label class="search">${ic('search',20)}<input id="rq" placeholder="Chercher un plat ou un ingrédient" value="${esc(ui.q)}" aria-label="Chercher"></label>
-${a.length?`<div class="list">${a.map(r=>sw('recipes',r.id,`<button class="item rec" data-a="recipe" data-id="${esc(r.id)}">${r.img?`<img class="rthumb" src="${esc(r.img)}${String(r.src||'').startsWith('mdb:')?'/preview':''}" alt="" loading="lazy" onerror="this.remove()">`:''}<span class="txt"><span class="t">${esc(r.name)}</span><span class="s">${r.time?`<span>${ic('clock',14)} ${esc(r.time)} min</span>`:''}<span>${(r.ingredients||[]).length} ingrédient${(r.ingredients||[]).length>1?'s':''}</span>${r.tag?`<span class="chip">${esc(r.tag)}</span>`:''}</span></span></button>`)).join('')}</div>`
+${a.length?`<div class="list">${a.map(r=>sw('recipes',r.id,`<button class="item rec" data-a="recipe" data-id="${esc(r.id)}">${safeUrl(r.img)?`<img class="rthumb" referrerpolicy="no-referrer" src="${esc(safeUrl(r.img))}${String(r.src||'').startsWith('mdb:')?'/preview':''}" alt="" loading="lazy" onerror="this.remove()">`:''}<span class="txt"><span class="t">${esc(r.name)}</span><span class="s">${r.time?`<span>${ic('clock',14)} ${esc(r.time)} min</span>`:''}<span>${(r.ingredients||[]).length} ingrédient${(r.ingredients||[]).length>1?'s':''}</span>${r.tag?`<span class="chip">${esc(r.tag)}</span>`:''}</span></span></button>`)).join('')}</div>`
 :`<div class="card">${empty('book',q?'Aucun résultat':'Carnet vide','Ajoute tes plats préférés, ou pioche des idées dans « Découvrir ».')}${q?'':`<button class="btn ghost wide" data-a="recTab" data-id="disc">${ic('search',18)} Découvrir des recettes</button>`}</div>`}`;
 }
 
@@ -891,7 +889,6 @@ entretien:{bg:['#e9eef3','#cfdae4'],L:['#b6c6d5','#9bb0c3','#7f97ae','#667f97','
 foyer:{bg:['#ffe9ef','#ffcad8'],L:['#ffafc4','#f991ad','#ec7396','#d9587d','#bd4065'],a:['#4a7bd9','#f2b134','#4fa36b','#e2574c','#7d5fd2'],ink:'#5a1630'},
 todo:{bg:['#e3f7ec','#c1ecd3'],L:['#9ddfb8','#79cf9c','#58bb81','#3fa168','#2c8552'],a:['#3f9a52','#44b089','#4a7bd9','#2c8552','#e2574c'],ink:'#0f3f24'},
 auth:{bg:['#fde9dc','#f9cdb6'],L:['#f6b89a','#ee9a78','#e07b5a','#c9603f','#a8462b'],a:['#e2574c','#3d6cb9','#4fa36b','#8a5a3b','#f2b134'],ink:'#5b2316'}};
-Object.values(P).forEach(p=>{p.sky=p.bg;p.sun=p.a[0]});
 function svg(key){const p=P[key]||P.accueil,o=(O[key]||O.accueil)(P[key]||P.accueil),r=rnd(key.length*7919+key.charCodeAt(0));
 let layers='';const bases=[430,500,560,615,670],amps=[34,30,26,20,16];
 for(let i=0;i<5;i++){layers+=`<g ${i>2?S2:S}><path d="${wave(r,bases[i],amps[i])}" fill="url(#g${i})"/></g>`;}
@@ -906,11 +903,9 @@ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserve
 </defs><rect width="${W}" height="${H}" fill="url(#bg)"/>${back.join('')}<g transform="translate(0 -92)"><g transform="translate(30 700) scale(.72) translate(-30 -700)" clip-path="url(#cl)">${o}</g><g transform="translate(1010 700) scale(.72) translate(-1010 -700)" clip-path="url(#cr)">${o}</g></g><rect width="${W}" height="${H}" filter="url(#gr)"/></svg>`}
 return {svg,keys:Object.keys(P),P};
 })();
-const SEAL={accueil:'家',courses:'市',menu:'食',papiers:'文',plus:'多',recettes:'茶',budget:'钱',abonnements:'月',stock:'仓',entretien:'修',foyer:'和',todo:'鹤',auth:'安'};
 const heroCache={};const heroUrl=k=>heroCache[k]||(heroCache[k]=`url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(SCENES.svg(k))}")`);
 let curPh='';
-function setHero(k,sub){const t=$('#top');t.classList.toggle('sub',!!sub);if(curPh!==k){curPh=k;const p=SCENES.P[k]||SCENES.P.accueil;t.style.setProperty('--img',heroUrl(k));t.style.setProperty('--hink',p.ink);t.style.setProperty('--hsun',p.sun);t.style.setProperty('--hbg',p.bg[1])}}
-const sealH=()=>'';
+function setHero(k,sub){const t=$('#top');t.classList.toggle('sub',!!sub);if(curPh!==k){curPh=k;const p=SCENES.P[k]||SCENES.P.accueil;t.style.setProperty('--img',heroUrl(k));t.style.setProperty('--hink',p.ink);t.style.setProperty('--hbg',p.bg[1])}}
 const applyTheme=t=>{if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme};
 applyTheme(store.get('maison-theme'));
 const RENDER={todo:vTodo,accueil:vAccueil,courses:vCourses,menu:vMenu,papiers:vPapiers,plus:vPlus,recettes:vRecettes,budget:vBudget,abonnements:vAbos,stock:vStock,entretien:vEntretien,foyer:vFoyer};
@@ -1001,7 +996,7 @@ if(e.target.closest('#phbtn')){inp.click();return}
 if(e.target.closest('#scbtn')){openScanner(phAddScan);return}
 const t=e.target.closest('.pht');if(t){const x=PHS.list[+t.dataset.i];if(!x||x.ld)return;const u=x.url||urlCache[x.path];isPdf(x)?openDoc(u):viewPhoto(u)}});
 inp.onchange=()=>{const f=[...inp.files];inp.value='';phAdd(f)}}
-function openDoc(u){if(!u)return;const w=window.open(u,'_blank');if(!w)location.href=u}
+function openDoc(u){u=String(u||'');if(!/^(https?:|blob:)/i.test(u))return;const w=window.open(u,'_blank');if(!w)location.href=u}
 /* ── Scanner : cadre fixe, filtre document, PDF fait maison ── */
 const SCANF={a4:['A4',210,297,1754],card:['Carte',85.6,54,1100],ticket:['Ticket',80,210,1754]};
 function pdfFromJpegs(pages){const enc=new TextEncoder(),parts=[],offs=[];let len=0;const push=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length};
@@ -1075,7 +1070,7 @@ go:id=>{location.hash=id},
 swDel:(id,t)=>{const w=t.closest('.sw');if(!w)return;const col=w.dataset.sw,o=find(col,w.dataset.swid);if(!o)return;
 const it=w.querySelector('.item');w.classList.add('act');it.style.transform='translateX(-100%)';const db=w.querySelector('.swdel');if(db){db.style.width=(w.offsetWidth-16)+'px';db.style.opacity=1;db.style.transform='none'}w.style.height=w.offsetHeight+'px';requestAnimationFrame(()=>{w.classList.add('gone');w.style.height='0px'});
 setTimeout(()=>{removeWithUndo(col,o,SWL[col]||'Élément')},220)},
-changePw:()=>form({title:'Nouveau mot de passe',focus:1,fields:[{k:'p',label:'Nouveau mot de passe (6 caractères minimum)',type:'password',req:1}],saveLabel:'Changer',onSave:async o=>{if(o.p.length<6)return toast('Mot de passe trop court (6 caractères minimum)');const {error}=await sb.auth.updateUser({password:o.p});toast(error?frErr(error):'Mot de passe changé')}}),
+changePw:()=>form({title:'Nouveau mot de passe',focus:1,fields:[{k:'p',label:'Nouveau mot de passe (8 caractères minimum)',type:'password',req:1}],saveLabel:'Changer',onSave:async o=>{if(o.p.length<8)return toast('Mot de passe trop court (8 caractères minimum)');const {error}=await sb.auth.updateUser({password:o.p});toast(error?frErr(error):'Mot de passe changé')}}),
 homeTd:()=>{ui.homeTdOpen=!ui.homeTdOpen;render()},
 tdTab:id=>{ui.todoTab=id;render()},
 tickTodo:(id,t)=>{const x=find('todos',id);if(!x)return;
@@ -1169,15 +1164,15 @@ openSheet(`<img class="mealimg" src="${esc(m.strMealThumb)}" alt=""><h2>${esc(m.
 <b>Ingrédients</b><div style="margin:6px 0 14px">${ings.map(x=>`<div class="ing">${ic('check',16)}<span>${esc(x)}</span></div>`).join('')}</div>
 ${m.strInstructions?`<details class="instr"><summary>Préparation (en anglais)</summary><p>${esc(m.strInstructions)}</p></details>`:''}
 <div class="acts"><button class="btn" id="msave" ${saved?'disabled':''}>${ic(saved?'check':'book',18)} ${saved?'Dans mon carnet':'Ajouter au carnet'}</button><button class="btn ghost" id="mshop">${ic('cart',18)} Aux courses</button></div>
-<div class="acts">${m.strYoutube?`<a class="btn ghost" href="${esc(m.strYoutube)}" target="_blank" rel="noopener">Vidéo</a>`:''}${id==='rnd'?'<button class="btn ghost" id="mnext">🎲 Une autre</button>':''}<button class="btn ghost" id="mclose">Fermer</button></div>`,sh=>{
+<div class="acts">${safeUrl(m.strYoutube)?`<a class="btn ghost" href="${esc(safeUrl(m.strYoutube))}" target="_blank" rel="noopener">Vidéo</a>`:''}${id==='rnd'?'<button class="btn ghost" id="mnext">🎲 Une autre</button>':''}<button class="btn ghost" id="mclose">Fermer</button></div>`,sh=>{
 sh.querySelector('#mclose').onclick=closeSheet;const nx=sh.querySelector('#mnext');if(nx)nx.onclick=()=>ACT.meal('rnd');
 sh.querySelector('#msave').onclick=()=>{if(S.recipes.some(r=>r.src==='mdb:'+m.idMeal))return;put('recipes',uid(),{name:m.strMeal,time:'',tag,ingredients:ings,steps:m.strInstructions||'',img:m.strMealThumb,src:'mdb:'+m.idMeal});const b=sh.querySelector('#msave');b.disabled=true;b.innerHTML=ic('check',18)+' Dans mon carnet';toast('Ajoutée à ton carnet de recettes')};
 sh.querySelector('#mshop').onclick=()=>{let n=0;ings.forEach(x=>{const p=parseQuick(x);if(addItem(p.name,p.qty,'main'))n++});closeSheet();toast(n?`${n} ingrédient${n>1?'s':''} ajouté${n>1?'s':''} aux courses`:'Déjà sur la liste')}})},
 recipe:id=>{const r=find('recipes',id);if(!r)return;
-openSheet(`${r.img?`<img class="mealimg" src="${esc(r.img)}" alt="">`:''}<h2>${esc(r.name)}</h2><div style="display:flex;gap:8px;flex-wrap:wrap;margin:-6px 0 12px">${r.time?`<span class="chip">${ic('clock',14)} ${esc(r.time)} min</span>`:''}${r.tag?`<span class="chip">${esc(r.tag)}</span>`:''}</div>
+openSheet(`${safeUrl(r.img)?`<img class="mealimg" src="${esc(safeUrl(r.img))}" referrerpolicy="no-referrer" alt="">`:''}<h2>${esc(r.name)}</h2><div style="display:flex;gap:8px;flex-wrap:wrap;margin:-6px 0 12px">${r.time?`<span class="chip">${ic('clock',14)} ${esc(r.time)} min</span>`:''}${r.tag?`<span class="chip">${esc(r.tag)}</span>`:''}</div>
 <b>Ingrédients</b><div style="margin:6px 0 14px">${(r.ingredients||[]).map(x=>`<div class="ing">${ic('check',16)}<span>${esc(x)}</span></div>`).join('')||'<p class="qty">Aucun ingrédient noté</p>'}</div>
 ${r.steps?`<b>Préparation</b><p style="white-space:pre-wrap;margin:6px 0 14px">${esc(r.steps)}</p>`:''}
-<div class="acts"><button class="btn" id="ra">${ic('cart',20)} Aux courses</button><button class="btn ghost" id="rm">${ic('cal',20)} Au menu</button></div>${r.url?`<a class="link" href="${esc(r.url)}" target="_blank" rel="noopener">Voir la recette d’origine</a>`:''}<div class="acts"><button class="btn ghost" id="re">${ic('edit',18)} Modifier</button><button class="btn ghost" id="rc">Fermer</button></div>`,s=>{
+<div class="acts"><button class="btn" id="ra">${ic('cart',20)} Aux courses</button><button class="btn ghost" id="rm">${ic('cal',20)} Au menu</button></div>${safeUrl(r.url)?`<a class="link" href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener">Voir la recette d’origine</a>`:''}<div class="acts"><button class="btn ghost" id="re">${ic('edit',18)} Modifier</button><button class="btn ghost" id="rc">Fermer</button></div>`,s=>{
 s.querySelector('#rc').onclick=closeSheet;
 s.querySelector('#re').onclick=()=>ACT.editRecipe(id);
 s.querySelector('#ra').onclick=()=>{let n=0;(r.ingredients||[]).forEach(x=>{const p=parseQuick(x);if(addItem(p.name,p.qty,'main'))n++});closeSheet();toast(n?`${n} ingrédient${n>1?'s':''} ajouté${n>1?'s':''} aux courses`:'Déjà sur la liste')};
@@ -1223,14 +1218,14 @@ if(id==='qaf'){e.preventDefault();const p=parseQuick(ui.qa);if(p.name){addItem(p
 if(!['authf','recf','joinf','createf'].includes(id))return;
 e.preventDefault();if(busy)return;
 const v=k=>(f.elements[k]?f.elements[k].value:'').trim();
-if(id==='authf'){if(!v('email')||!v('password')||(authTab==='signup'&&!v('name'))){authErr='Remplis tous les champs.';render();return}if(authTab==='signup'&&v('password').length<6){authErr='Mot de passe trop court (6 caractères minimum).';render();return}}
+if(id==='authf'){if(!v('email')||!v('password')||(authTab==='signup'&&!v('name'))){authErr='Remplis tous les champs.';render();return}if(authTab==='signup'&&v('password').length<8){authErr='Mot de passe trop court (8 caractères minimum).';render();return}}
 busy=true;authErr='';authMsg='';render();
 try{
 if(id==='authf'){
 if(authTab==='signup'){const {data,error}=await sb.auth.signUp({email:f.elements.email.value.trim(),password:f.elements.password.value,options:{data:{name:v('name')},emailRedirectTo:location.origin+location.pathname}});if(error)throw error;if(!data.session){authMsg='Compte créé ! Ouvre l’e-mail de confirmation, puis reviens te connecter.';authTab='login'}}
 else{const {error}=await sb.auth.signInWithPassword({email:f.elements.email.value.trim(),password:f.elements.password.value});if(error)throw error}
 }else if(id==='recf'){const {error}=await sb.auth.updateUser({password:f.elements.password.value});if(error)throw error;history.replaceState(null,'',location.pathname);phase='boot';busy=false;const {data}=await sb.auth.getSession();toast('Mot de passe changé');afterSession(data.session);return}
-else if(id==='joinf'){const {data,error}=await sb.rpc('join_household',{p_code:v('code'),p_display:v('display')});if(error)throw error;store.set('maison-code',null);await loadHouses();busy=false;location.hash='';await openHouse(data);toast('Bienvenue dans le foyer !');return}
+else if(id==='joinf'){const {data,error}=await sb.rpc('join_household',{p_code:v('code'),p_display:v('display')});if(error)throw error;if(!data)throw new Error('code_invalide');store.set('maison-code',null);await loadHouses();busy=false;location.hash='';await openHouse(data);toast('Bienvenue dans le foyer !');return}
 else if(id==='createf'){const {data,error}=await sb.rpc('create_household',{p_name:v('name'),p_display:v('display')});if(error)throw error;store.set('maison-code',null);await loadHouses();busy=false;location.hash='foyer';await openHouse(data);toast('Foyer créé : invite ta famille');return}
 }catch(err){authErr=frErr(err)}
 busy=false;render();

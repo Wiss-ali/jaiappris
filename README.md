@@ -35,7 +35,6 @@ doit donner le même résultat que `md5sum app/index.html`.
 - Petite modif : `update public.app_code set body = replace(body, $a$ancien$a$, $b$nouveau$b$), updated_at = now() where part = N;`
   (vérifier avant que l'ancien texte n'apparaît qu'une fois).
 - Toujours revérifier l'empreinte md5 et que le JavaScript reste valide : une erreur = page blanche pour toute la famille.
-- Une sauvegarde de la version précédente est gardée dans `private.app_code_backup`.
 
 ## Structure du code
 - `S` = données du foyer par collection ; `put(col,id,data)` / `del(col,id)` écrivent dans `entries`.
@@ -54,7 +53,14 @@ doit donner le même résultat que `md5sum app/index.html`.
 - « Confirm email » désactivé.
 - Site URL = `https://ma-maison-foyer.netlify.app`.
 
+## Sécurité
+- **Base** : RLS sur toutes les tables, droits minimaux (rien pour les visiteurs non connectés), seules colonnes modifiables = nom du foyer et prénom, auteur des données forcé côté serveur, 256 Ko max par donnée.
+- **Invitations** : 8 essais de code ratés par heure maximum ; 5 foyers maximum par personne.
+- **Fichiers** : bucket privé `papers`, accès limité aux membres du foyer, 8 Mo max, images/PDF seulement.
+- **App** : politique CSP (scripts et serveurs autorisés listés), bibliothèque Supabase figée en 2.119.0 avec empreinte SRI, liens externes filtrés (http/https), mots de passe de 8 caractères minimum.
+- **Relais `import-recipe`** : réservé aux utilisateurs connectés, refuse les adresses internes (y compris après redirection), 12 s et 4 Mo maximum.
+- **À régler dans le tableau de bord Supabase** (Authentication) : longueur minimale du mot de passe à 8, protection contre les mots de passe divulgués (si disponible sur l'offre), et fermer les inscriptions une fois toute la famille inscrite.
+
 ## Idées pas encore faites
-- Mode « scanner » : recadrage du document + export PDF léger.
 - Bouton « Installer l'app » / aide « Sur l'écran d'accueil ».
 - Fermer les inscriptions une fois la famille inscrite.
