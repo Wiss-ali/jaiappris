@@ -41,7 +41,7 @@ doit donner le même résultat que `md5sum app/index.html`.
 - `VIEWS`, `RENDER`, `FAB`, `SUB` = écrans ; `ACT` = actions (attributs `data-a`) ; `form({...})` = feuilles de saisie.
 - Design : style « verre liquide » (iOS 26), titres en Bricolage Grotesque, tuiles bento colorées, animations douces (`main.enter`).
 - Tâches : `rep` (d1, d2, w1, m1) = habitude ; cocher crée une copie « faite » (`habitOf`) et avance la date (`nextRep`).
-- En-têtes : `SCENES.svg(clé)` dessine des illustrations « papier découpé 3D » en SVG (couches ondulées + objets par section), titre dans une étiquette `.tag`.
+- En-têtes : `SCENES.svg(clé)` dessine une « boîte en papier découpé » (shadow box) en SVG : fond lumineux, 5 cadres en tunnel, décors découpés dans les couches et posés sur leur bord ; titre dans une étiquette `.tag` en verre dépoli.
 - Scanner : `openScanner` (caméra + cadre A4/Carte/Ticket, filtre document) et `pdfFromJpegs` (PDF fait maison) ; PDF rangés dans `data.photos` (.pdf).
 - Recettes › Découvrir : TheMealDB (API gratuite, clé de test « 1 »), chargée à la demande ; `ING_FR`/`MEAS` traduisent ingrédients et mesures ; recettes ajoutées gardent `img` et `src: mdb:<id>`.
 - Recettes › Découvrir › En français : jeu de données METRO France (data.gouv.fr, Licence Ouverte), chargé à la demande, filtré sans porc ni alcool (`metOk`), quantités recalculées (`scaleQ`).
