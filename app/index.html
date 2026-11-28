@@ -313,7 +313,8 @@ main.enter .tiles>*:nth-child(2){animation-delay:.05s}main.enter .tiles>*:nth-ch
 .top::before{transform:none;animation:heroin .6s ease-out both;background-position:center 60%}
 @keyframes heroin{from{opacity:.4}}
 .top::after{background:var(--hov)}
-.top .tag{background:light-dark(#fffdf8,rgb(30 31 36/.92));padding:12px 22px 13px;border-radius:20px;max-width:100%;transform:rotate(-1.5deg);box-shadow:0 2px 0 light-dark(rgb(0 0 0/.06),rgb(0 0 0/.3)),0 12px 26px -8px rgb(40 20 10/.4);animation:tagin .5s var(--spring,ease) both}
+.top .tag{background:light-dark(#fffdf8,rgb(30 31 36/.92));padding:12px 22px 13px;border-radius:20px;max-width:100%;transform:rotate(-1.5deg);box-shadow:0 2px 0 light-dark(rgb(0 0 0/.06),rgb(0 0 0/.3)),0 12px 26px -8px rgb(40 20 10/.4)}
+.top.anim .tag{animation:tagin .5s var(--spring,ease) both}
 @keyframes tagin{from{transform:rotate(-1.5deg) translateY(10px) scale(.96);opacity:0}}
 .top h1{font:800 clamp(30px,9.5vw,40px)/1.05 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.035em;margin:0;text-shadow:none}
 .top h1 span{overflow-wrap:anywhere}
@@ -916,21 +917,25 @@ const RENDER={todo:vTodo,accueil:vAccueil,courses:vCourses,menu:vMenu,papiers:vP
 const FAB={papiers:'addPaper',recettes:'addRecipe',budget:'addExp',abonnements:'addSub',stock:'addStock',entretien:'addMaint'};
 const SUB={courses:()=>{const n=S.items.filter(i=>i.list===ui.list&&!i.done).length;return n?`${n} article${n>1?'s':''} à prendre`:'Rien à acheter'},menu:()=>'Midi et soir, toute la semaine',papiers:()=>'Factures, formulaires et démarches',plus:()=>'Tout le reste de la maison',recettes:()=>'Tes plats, prêts à cuisiner',budget:()=>'Où part l’argent ce mois-ci',abonnements:()=>'Ce qui est prélevé chaque mois',stock:()=>'Ce qu’il reste à la maison',entretien:()=>'Pour ne rien laisser filer',foyer:()=>'Les membres et les invitations',todo:()=>{const n=todoToday().filter(t=>!t.done).length;return n?`${n} tâche${n>1?'s':''} pour aujourd’hui`:'Rien d’autre pour aujourd’hui'}};
 
+const setTop=h=>{const t=$('#top');if(t._h!==h){t.innerHTML=h;t._h=h}};
+const greet=()=>{const n=(members.find(m=>m.user_id===me)||{}).display_name||meMeta.name||store.get('maison-nom')||'';if(n&&phase==='app')store.set('maison-nom',n);return n?'Bonjour '+n:'Bonjour'};
+const today2=()=>cap(new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}));
 function render(){
 const inApp=phase==='app';
 document.body.classList.toggle('noapp',!inApp);
 if(!inApp){
 const T={config:['Ma Maison','Configuration'],boot:['Ma Maison','Chargement…'],loading:['Ma Maison','Chargement de ton foyer…'],auth:['Ma Maison','Courses, menus, papiers et budget, ensemble.'],recovery:['Ma Maison','Choisis un nouveau mot de passe'],household:[meMeta.name?`Bienvenue ${meMeta.name}`:'Bienvenue','Rejoins ou crée ton foyer']}[phase];
-setHero('auth',false);
-$('#top').innerHTML=`<div class="row1"></div><div class="tag"><h1><span>${esc(T[0])}</span></h1><p>${esc(T[1])}</p></div>`;
+const warm=(phase==='boot'||phase==='loading')&&store.get('maison-nom');
+if(warm){setHero('accueil',false);setTop(`<div class="row1"></div><div class="tag"><h1><span>${esc(greet())}</span></h1><p>${esc(today2())}</p></div>`)}
+else{setHero('auth',false);setTop(`<div class="row1"></div><div class="tag"><h1><span>${esc(T[0])}</span></h1><p>${esc(T[1])}</p></div>`)}
 $('#main').innerHTML={config:vConfig,auth:vAuth,recovery:vRecovery,household:vHousehold}[phase]?.()||'<div class="card empty">Chargement…</div>';
 $('#tabs').innerHTML='';$('#fab').hidden=true;return;
 }
 const v=view(),[title,,isSub]=VIEWS[v];
 const a=document.activeElement,aid=a&&a.id,pos=a&&a.selectionStart;
 setHero(v,isSub);
-$('#top').innerHTML=`<div class="row1">${isSub?`<button class="back" data-a="go" data-id="plus" aria-label="Retour">${ic('back')}</button>`:''}<span class="sync"><i class="dot ${live?'on':''}"></i>${esc(house().name||'')}</span></div>
-<div class="tag"><h1><span>${v==='accueil'?esc((n=>n?'Bonjour '+n:'Bonjour')((members.find(m=>m.user_id===me)||{}).display_name||meMeta.name||'')):esc(title)}</span></h1><p>${v==='accueil'?esc(cap(new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))):esc(SUB[v]())}</p></div>`;
+setTop(`<div class="row1">${isSub?`<button class="back" data-a="go" data-id="plus" aria-label="Retour">${ic('back')}</button>`:''}<span class="sync"><i class="dot ${live?'on':''}"></i>${esc(house().name||'')}</span></div>
+<div class="tag"><h1><span>${v==='accueil'?esc(greet()):esc(title)}</span></h1><p>${v==='accueil'?esc(cap(new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))):esc(SUB[v]())}</p></div>`);
 $('#main').innerHTML=RENDER[v]();
 const tabs=['accueil','courses','menu','papiers','plus'],cur=isSub?'plus':v;
 const left=S.items.filter(i=>!i.done).length,late=S.papers.filter(p=>!p.done&&p.due&&diff(today(),p.due)<=0).length;
@@ -1089,7 +1094,7 @@ theme:id=>{store.set('maison-theme',id==='auto'?null:id);applyTheme(id);render()
 authTab:id=>{authTab=id;authErr='';authMsg='';render()},
 forgot:async()=>{const em=$('#authf [name=email]').value.trim();if(!em){authErr='Écris d’abord ton e-mail, puis touche « Mot de passe oublié ».';render();return}
 const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});authErr=error?frErr(error):'';authMsg=error?'':'Si ce compte existe, un e-mail pour changer le mot de passe vient de partir.';render()},
-logout:async()=>{closeSheet();authTab='login';authErr='';authMsg='';await sb.auth.signOut();store.set('maison-foyer',null);location.hash='';afterSession(null)},
+logout:async()=>{closeSheet();store.set('maison-nom',null);authTab='login';authErr='';authMsg='';await sb.auth.signOut();store.set('maison-foyer',null);location.hash='';afterSession(null)},
 backHome:()=>{authErr='';openHouse(hid&&houses.some(h=>h.id===hid)?hid:houses[0].id)},
 otherHouse:()=>{authErr='';phase='household';render();scrollTo(0,0)},
 switchHouse:id=>{if(id!==hid)openHouse(id)},
@@ -1231,7 +1236,7 @@ else if(id==='createf'){const {data,error}=await sb.rpc('create_household',{p_na
 busy=false;render();
 });
 document.addEventListener('input',e=>{if(e.target.form&&e.target.form.id==='authf'){if(e.target.name==='email')authEmail=e.target.value;if(e.target.name==='name')authName=e.target.value}if(e.target.id==='qa')ui.qa=e.target.value;if(e.target.id==='td')ui.td=e.target.value;if(e.target.id==='rq'){ui.q=e.target.value;render()}if(e.target.id==='mq'){ui.mq=e.target.value;ui.mlim=40;clearTimeout(dTimer);dTimer=setTimeout(render,250)}if(e.target.id==='dq'){ui.dq=e.target.value;clearTimeout(dTimer);dTimer=setTimeout(render,450)}if(e.target.classList.contains('codein'))e.target.value=e.target.value.toUpperCase()});
-let entT;const enter=()=>{const m=$('#main');m.classList.remove('enter');void m.offsetWidth;m.classList.add('enter');clearTimeout(entT);entT=setTimeout(()=>m.classList.remove('enter'),900)};
+let entT;const enter=()=>{const m=$('#main'),tp=$('#top');m.classList.remove('enter');tp.classList.remove('anim');void m.offsetWidth;m.classList.add('enter');tp.classList.add('anim');setTimeout(()=>tp.classList.remove('anim'),700);clearTimeout(entT);entT=setTimeout(()=>m.classList.remove('enter'),900)};
 addEventListener('hashchange',()=>{ui.q='';closeSheet();render();scrollTo(0,0);enter()});
 
 
