@@ -320,6 +320,22 @@ main.enter .tiles>*:nth-child(2){animation-delay:.05s}main.enter .tiles>*:nth-ch
 .top p{font-weight:600;opacity:.72;margin:5px 0 0;font-size:13.5px;text-shadow:none}
 .top .back,.top .sync{background:light-dark(rgb(255 255 255/.6),rgb(30 31 36/.6));color:light-dark(var(--hink),#fff);border-color:light-dark(rgb(255 255 255/.8),rgb(255 255 255/.16))}
 .top .dot{background:light-dark(rgb(0 0 0/.22),rgb(255 255 255/.55))}
+/* Découvrir des recettes */
+.dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.dcard{background:var(--card);border-radius:22px;overflow:hidden;box-shadow:var(--sh);text-align:left;display:flex;flex-direction:column;transition:transform .3s var(--spring,ease)}
+.dcard:active{transform:scale(.96)}
+.dcard img,.dcard.sk i{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:var(--soft)}
+.dcard b{font-size:14px;font-weight:700;line-height:1.25;padding:10px 12px 2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dcard span{font-size:12px;color:var(--mute);padding:0 12px 12px}
+.dcard.sk b{height:14px;margin:12px;padding:0;border-radius:7px;background:var(--soft)}
+.sk,.dcard.sk i,.dcard.sk b{animation:skp 1.2s ease-in-out infinite}
+.sk{background:var(--soft)}
+@keyframes skp{50%{opacity:.5}}
+.mealimg{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:22px;margin:0 0 14px;box-shadow:var(--sh);background:var(--soft)}
+.instr{background:var(--field);border-radius:16px;padding:12px 14px;margin:0 0 14px}
+.instr summary{font-weight:700;cursor:pointer}
+.instr p{white-space:pre-wrap;margin:10px 0 0;font-size:14px;color:var(--ink)}
+.rthumb{width:46px;height:46px;border-radius:14px;object-fit:cover;flex:none;box-shadow:0 0 0 1px var(--hair)}
 /* Scanner */
 .scan{position:fixed;inset:0;z-index:50;background:#000;color:#fff;overflow:hidden;touch-action:none;animation:fadein .2s ease}
 @keyframes fadein{from{opacity:0}}
@@ -645,12 +661,42 @@ ${!isOwner()?`<button class="item rec" data-a="leave"><span class="txt"><span cl
 <button class="item rec" data-a="logout"><span class="txt"><span class="t">Se déconnecter</span></span>${ic('out',20)}</button></div>`;
 }
 
+/* ── Découvrir : TheMealDB (gratuit), chargé à la demande ── */
+const MDB='https://www.themealdb.com/api/json/v1/1/';
+const ING_FR={'chicken':'poulet','chicken breast':'blanc de poulet','chicken breasts':'blancs de poulet','chicken thighs':'cuisses de poulet','beef':'bœuf','minced beef':'bœuf haché','ground beef':'bœuf haché','lamb':'agneau','lamb mince':'agneau haché','salmon':'saumon','tuna':'thon','prawns':'crevettes','white fish':'poisson blanc','egg':'œuf','eggs':'œufs','milk':'lait','butter':'beurre','unsalted butter':'beurre doux','double cream':'crème épaisse','heavy cream':'crème épaisse','cream':'crème','sour cream':'crème aigre','cheese':'fromage','cheddar cheese':'cheddar','parmesan':'parmesan','parmesan cheese':'parmesan','mozzarella':'mozzarella','feta':'feta','yogurt':'yaourt','greek yogurt':'yaourt grec','flour':'farine','plain flour':'farine','self-raising flour':'farine à levure','sugar':'sucre','caster sugar':'sucre en poudre','brown sugar':'sucre roux','icing sugar':'sucre glace','salt':'sel','pepper':'poivre','black pepper':'poivre noir','olive oil':'huile d’olive','vegetable oil':'huile','oil':'huile','sunflower oil':'huile de tournesol','water':'eau','garlic':'ail','garlic clove':'gousse d’ail','garlic cloves':'gousses d’ail','onion':'oignon','onions':'oignons','red onion':'oignon rouge','red onions':'oignons rouges','shallots':'échalotes','spring onions':'oignons nouveaux','tomato':'tomate','tomatoes':'tomates','cherry tomatoes':'tomates cerises','chopped tomatoes':'tomates concassées','tomato puree':'concentré de tomate','tomato paste':'concentré de tomate','potatoes':'pommes de terre','potato':'pomme de terre','carrots':'carottes','carrot':'carotte','celery':'céleri','courgettes':'courgettes','zucchini':'courgette','aubergine':'aubergine','eggplant':'aubergine','red pepper':'poivron rouge','green pepper':'poivron vert','yellow pepper':'poivron jaune','peppers':'poivrons','mushrooms':'champignons','spinach':'épinards','lettuce':'salade','cucumber':'concombre','lemon':'citron','lemons':'citrons','lemon juice':'jus de citron','lime':'citron vert','orange':'orange','apple':'pomme','apples':'pommes','banana':'banane','bananas':'bananes','rice':'riz','basmati rice':'riz basmati','pasta':'pâtes','spaghetti':'spaghetti','couscous':'couscous','bread':'pain','breadcrumbs':'chapelure','honey':'miel','cinnamon':'cannelle','ground cinnamon':'cannelle','cumin':'cumin','ground cumin':'cumin','paprika':'paprika','turmeric':'curcuma','ginger':'gingembre','coriander':'coriandre','fresh coriander':'coriandre fraîche','parsley':'persil','mint':'menthe','thyme':'thym','rosemary':'romarin','basil':'basilic','bay leaf':'laurier','bay leaves':'laurier','chilli':'piment','chilli powder':'piment en poudre','chili powder':'piment en poudre','chickpeas':'pois chiches','lentils':'lentilles','red lentils':'lentilles corail','kidney beans':'haricots rouges','beans':'haricots','peas':'petits pois','vanilla extract':'extrait de vanille','baking powder':'levure chimique','yeast':'levure','dark chocolate':'chocolat noir','chocolate':'chocolat','cocoa':'cacao','almonds':'amandes','ground almonds':'poudre d’amande','walnuts':'noix','raisins':'raisins secs','chicken stock':'bouillon de poulet','beef stock':'bouillon de bœuf','vegetable stock':'bouillon de légumes','stock':'bouillon','soy sauce':'sauce soja','vinegar':'vinaigre','white wine vinegar':'vinaigre de vin blanc','coconut milk':'lait de coco','olives':'olives','black olives':'olives noires','capers':'câpres','sesame seeds':'graines de sésame','nutmeg':'muscade','saffron':'safran','dates':'dattes','mustard':'moutarde','dijon mustard':'moutarde de Dijon','sausages':'saucisses','harissa spice':'harissa','ras el hanout':'ras el hanout','semolina':'semoule','noodles':'nouilles','avocado':'avocat','cabbage':'chou','cauliflower':'chou-fleur','broccoli':'brocoli','sweet potatoes':'patates douces','pumpkin':'potiron','leek':'poireau','fennel':'fenouil','pine nuts':'pignons','pistachios':'pistaches','peanuts':'cacahuètes','peanut butter':'beurre de cacahuète','oregano':'origan','dill':'aneth','cardamom':'cardamome','cloves':'clous de girofle','star anise':'anis étoilé','brown rice':'riz complet','oats':'flocons d’avoine','strawberries':'fraises','raspberries':'framboises','blueberries':'myrtilles','mango':'mangue','pineapple':'ananas','figs':'figues','apricots':'abricots','prunes':'pruneaux'};
+const FR_ING=Object.fromEntries(Object.entries(ING_FR).map(([e,f])=>[f.toLowerCase(),e]));
+const trIng=n=>ING_FR[String(n).trim().toLowerCase()]||String(n).trim();
+const CAT_FR={Beef:'Bœuf',Chicken:'Poulet',Dessert:'Dessert',Lamb:'Agneau',Miscellaneous:'Divers',Pasta:'Pâtes',Pork:'Porc',Seafood:'Poisson',Side:'Accompagnement',Starter:'Entrée',Vegan:'Vegan',Vegetarian:'Végétarien',Breakfast:'Petit-déjeuner',Goat:'Chèvre'};
+const AREA_FR={Moroccan:'Marocaine',Tunisian:'Tunisienne',Algerian:'Algérienne',Egyptian:'Égyptienne',French:'Française',Italian:'Italienne',Indian:'Indienne',Mexican:'Mexicaine',Turkish:'Turque',Greek:'Grecque',Spanish:'Espagnole',Japanese:'Japonaise',Chinese:'Chinoise',British:'Anglaise',American:'Américaine',Thai:'Thaï',Vietnamese:'Vietnamienne',Portuguese:'Portugaise',Jamaican:'Jamaïcaine',Irish:'Irlandaise',Canadian:'Canadienne',Croatian:'Croate',Dutch:'Néerlandaise',Filipino:'Philippine',Kenyan:'Kényane',Malaysian:'Malaisienne',Polish:'Polonaise',Russian:'Russe',Ukrainian:'Ukrainienne'};
+const DCH=[['pop','Populaires'],['rnd','🎲 Au hasard'],['c:Chicken','Poulet'],['c:Beef','Bœuf'],['c:Lamb','Agneau'],['c:Seafood','Poisson'],['c:Vegetarian','Végétarien'],['c:Pasta','Pâtes'],['c:Dessert','Desserts'],['c:Breakfast','Petit-déj'],['c:Starter','Entrées'],['a:Algerian','Algérien'],['a:Moroccan','Marocain'],['a:Tunisian','Tunisien'],['a:Egyptian','Égyptien'],['a:Syrian','Syrien'],['a:Turkish','Turc'],['a:Italian','Italien'],['a:Spanish','Espagnol'],['a:Greek','Grec'],['a:Mexican','Mexicain']];
+const DC={},MEAL={};let dTimer;
+async function mdb(path){const r=await fetch(MDB+path);if(!r.ok)throw new Error('réseau');return r.json()}
+function loadDisc(key){if(DC[key])return;DC[key]={loading:1};
+const [t,v]=key.split(/:(.*)/s);const url=key==='pop'?'search.php?s=':t==='c'?'filter.php?c='+encodeURIComponent(v):t==='a'?'filter.php?a='+encodeURIComponent(v):t==='q'?null:null;
+(async()=>{try{let list;
+if(t==='q'){const q=v.trim().toLowerCase(),en=FR_ING[q]||q;const [a,b]=await Promise.all([mdb('search.php?s='+encodeURIComponent(en)),mdb('filter.php?i='+encodeURIComponent(en.replace(/ /g,'_')))]);const seen=new Set();list=[...(a.meals||[]),...(b.meals||[])].filter(m=>!seen.has(m.idMeal)&&seen.add(m.idMeal))}
+else{const j=await mdb(url);list=j.meals||[]}
+list.forEach(m=>{if(m.strInstructions)MEAL[m.idMeal]=m});DC[key]={list:list.filter(m=>m.strCategory!=='Pork').slice(0,60)}}catch(e){DC[key]={err:1}}schedule()})()}
+const dKey=()=>ui.dq&&ui.dq.trim().length>1?'q:'+ui.dq.trim():(ui.dcat||'pop');
+function vDisc(){const key=dKey();loadDisc(key);const d=DC[key]||{};
+return `<label class="search">${ic('search',20)}<input id="dq" placeholder="Chercher : poulet, soupe, tajine…" value="${esc(ui.dq||'')}" enterkeyhint="search" autocomplete="off" aria-label="Chercher une recette"></label>
+<div class="chips">${DCH.map(([k,l])=>`<button class="${!ui.dq&&(ui.dcat||'pop')===k?'on':''}" data-a="dcat" data-id="${k}">${l}</button>`).join('')}</div>
+${d.loading?`<div class="dgrid">${'<div class="dcard sk"><i></i><b></b></div>'.repeat(6)}</div>`:d.err?`<div class="card">${empty('alert','Pas de connexion','Les idées de recettes ont besoin d’internet. Réessaie dans un instant.')}<button class="btn ghost wide" data-a="dretry">Réessayer</button></div>`
+:d.list&&d.list.length?`<div class="dgrid">${d.list.map(m=>`<button class="dcard" data-a="meal" data-id="${esc(m.idMeal)}"><img src="${esc(m.strMealThumb)}/preview" alt="" loading="lazy" decoding="async"><b>${esc(m.strMeal)}</b>${m.strArea||m.strCategory?`<span>${esc([CAT_FR[m.strCategory]||m.strCategory,AREA_FR[m.strArea]||m.strArea].filter(Boolean).join(' · '))}</span>`:''}</button>`).join('')}</div>`
+:`<div class="card">${empty('search','Aucune recette trouvée','Essaie un autre mot, ou choisis une catégorie.')}</div>`}
+<p class="credit">Recettes : <a href="https://www.themealdb.com" target="_blank" rel="noopener">TheMealDB</a> · textes en anglais, ingrédients traduits</p>`}
+const MEAS=[[/\b(tablespoons?|tbsps?|tbs)\b/gi,'c. à soupe'],[/\b(teaspoons?|tsps?)\b/gi,'c. à café'],[/\bcups?\b/gi,'tasse(s)'],[/\bpinch(es)?\b/gi,'pincée'],[/\bhandfuls?\b/gi,'poignée'],[/\bcloves?\b/gi,'gousse(s)'],[/\bchopped\b/gi,'haché'],[/\bsliced\b/gi,'émincé'],[/\bdiced\b/gi,'en dés'],[/\bminced\b/gi,'haché'],[/\bgrated\b/gi,'râpé'],[/\bfinely\b/gi,'finement'],[/\blarge\b/gi,'gros'],[/\bsmall\b/gi,'petit'],[/\bmedium\b/gi,'moyen'],[/\bto taste\b/gi,'selon le goût'],[/\bto serve\b/gi,'pour servir'],[/\bfor frying\b/gi,'pour la friture'],[/\bdash\b/gi,'trait'],[/\bbunch\b/gi,'botte'],[/\bcan\b/gi,'boîte'],[/\bslices?\b/gi,'tranche(s)'],[/\bpiece(s)?\b/gi,'morceau(x)'],[/\bpinch\b/gi,'pincée'],[/\band\b/gi,'et'],[/\bof\b/gi,'de'],[/\bfresh\b/gi,'frais']];
+const trMeas=q=>MEAS.reduce((t,[r,f])=>t.replace(r,f),String(q||''));
+function mealIngs(m){const out=[];for(let i=1;i<=20;i++){const n=(m['strIngredient'+i]||'').trim();if(!n)continue;const q=trMeas((m['strMeasure'+i]||'').trim());out.push((q?q+' ':'')+trIng(n))}return out}
 function vRecettes(){
+const tab=ui.recTab||'mine';
+const seg=`<div class="seg"><button class="${tab==='mine'?'on':''}" data-a="recTab" data-id="mine">Mon carnet (${S.recipes.length})</button><button class="${tab==='disc'?'on':''}" data-a="recTab" data-id="disc">${ic('search',16)} Découvrir</button></div>`;
+if(tab==='disc')return seg+vDisc();
 const q=ui.q.trim().toLowerCase();
 const a=S.recipes.filter(r=>!q||r.name.toLowerCase().includes(q)||(r.ingredients||[]).some(i=>i.toLowerCase().includes(q))).sort((a,b)=>a.name.localeCompare(b.name,'fr'));
-return `<label class="search">${ic('search',20)}<input id="rq" placeholder="Chercher un plat ou un ingrédient" value="${esc(ui.q)}" aria-label="Chercher"></label>
-${a.length?`<div class="list">${a.map(r=>sw('recipes',r.id,`<button class="item rec" data-a="recipe" data-id="${esc(r.id)}"><span class="txt"><span class="t">${esc(r.name)}</span><span class="s">${r.time?`<span>${ic('clock',14)} ${esc(r.time)} min</span>`:''}<span>${(r.ingredients||[]).length} ingrédient${(r.ingredients||[]).length>1?'s':''}</span>${r.tag?`<span class="chip">${esc(r.tag)}</span>`:''}</span></span></button>`)).join('')}</div>`
-:`<div class="card">${empty('book',q?'Aucun résultat':'Carnet vide','Ajoute tes plats préférés avec leurs ingrédients : ils rempliront la liste de courses tout seuls.')}</div>`}`;
+return seg+`<label class="search">${ic('search',20)}<input id="rq" placeholder="Chercher un plat ou un ingrédient" value="${esc(ui.q)}" aria-label="Chercher"></label>
+${a.length?`<div class="list">${a.map(r=>sw('recipes',r.id,`<button class="item rec" data-a="recipe" data-id="${esc(r.id)}">${r.img?`<img class="rthumb" src="${esc(r.img)}/preview" alt="" loading="lazy">`:''}<span class="txt"><span class="t">${esc(r.name)}</span><span class="s">${r.time?`<span>${ic('clock',14)} ${esc(r.time)} min</span>`:''}<span>${(r.ingredients||[]).length} ingrédient${(r.ingredients||[]).length>1?'s':''}</span>${r.tag?`<span class="chip">${esc(r.tag)}</span>`:''}</span></span></button>`)).join('')}</div>`
+:`<div class="card">${empty('book',q?'Aucun résultat':'Carnet vide','Ajoute tes plats préférés, ou pioche des idées dans « Découvrir ».')}${q?'':`<button class="btn ghost wide" data-a="recTab" data-id="disc">${ic('search',18)} Découvrir des recettes</button>`}</div>`}`;
 }
 
 function vBudget(){
@@ -1036,8 +1082,25 @@ else{upd('papers',p,{done,doneAt:Date.now()});if(!done&&find('expenses','pap-'+p
 addRecipe:()=>ACT.editRecipe(null),
 editRecipe:id=>{const r=id&&find('recipes',id);form({title:r?'Modifier la recette':'Nouvelle recette',focus:!r,values:r||{},fields:[{k:'name',label:'Nom du plat',req:1},[{k:'time',label:'Temps (min)',type:'number'},{k:'tag',label:'Catégorie',ph:'ex : Rapide',list:['Rapide','Plat familial','Végétarien','Poisson','Dessert']}],{k:'ingredients',label:'Ingrédients (un par ligne)',type:'lines',ph:'500 g viande hachée\n2 oignons\n1 boîte tomates'},{k:'steps',label:'Préparation',type:'area'}],
 onSave:o=>r?upd('recipes',r,o):put('recipes',uid(),o),onDelete:r?()=>removeWithUndo('recipes',r,'Recette'):null})},
+recTab:id=>{ui.recTab=id;render()},
+dcat:id=>{if(id==='rnd'){ACT.meal('rnd');return}ui.dcat=id;ui.dq='';render()},
+dretry:()=>{delete DC[dKey()];render()},
+meal:async id=>{openSheet(`<div class="mealsk"><div class="sk" style="aspect-ratio:16/10;border-radius:20px"></div><p class="hint" style="text-align:center;margin-top:14px">Chargement de la recette…</p></div>`);
+let m=MEAL[id];try{if(!m){const j=await mdb(id==='rnd'?'random.php':'lookup.php?i='+encodeURIComponent(id));m=j.meals&&j.meals[0];if(m)MEAL[m.idMeal]=m}}catch(e){}
+if(!$('#scrim').classList.contains('on'))return;
+if(!m){$('#sheet').innerHTML='<div class="grab"></div>'+`<div class="card">${empty('alert','Recette introuvable','Vérifie ta connexion et réessaie.')}</div>`;return}
+if(m.strCategory==='Pork'&&id==='rnd'){ACT.meal('rnd');return}
+const ings=mealIngs(m),saved=S.recipes.find(r=>r.src==='mdb:'+m.idMeal),tag=AREA_FR[m.strArea]||CAT_FR[m.strCategory]||'';
+openSheet(`<img class="mealimg" src="${esc(m.strMealThumb)}" alt=""><h2>${esc(m.strMeal)}</h2><div style="display:flex;gap:8px;flex-wrap:wrap;margin:-6px 0 12px">${m.strCategory?`<span class="chip">${esc(CAT_FR[m.strCategory]||m.strCategory)}</span>`:''}${m.strArea?`<span class="chip">${esc(AREA_FR[m.strArea]||m.strArea)}</span>`:''}</div>
+<b>Ingrédients</b><div style="margin:6px 0 14px">${ings.map(x=>`<div class="ing">${ic('check',16)}<span>${esc(x)}</span></div>`).join('')}</div>
+${m.strInstructions?`<details class="instr"><summary>Préparation (en anglais)</summary><p>${esc(m.strInstructions)}</p></details>`:''}
+<div class="acts"><button class="btn" id="msave" ${saved?'disabled':''}>${ic(saved?'check':'book',18)} ${saved?'Dans mon carnet':'Ajouter au carnet'}</button><button class="btn ghost" id="mshop">${ic('cart',18)} Aux courses</button></div>
+<div class="acts">${m.strYoutube?`<a class="btn ghost" href="${esc(m.strYoutube)}" target="_blank" rel="noopener">Vidéo</a>`:''}${id==='rnd'?'<button class="btn ghost" id="mnext">🎲 Une autre</button>':''}<button class="btn ghost" id="mclose">Fermer</button></div>`,sh=>{
+sh.querySelector('#mclose').onclick=closeSheet;const nx=sh.querySelector('#mnext');if(nx)nx.onclick=()=>ACT.meal('rnd');
+sh.querySelector('#msave').onclick=()=>{if(S.recipes.some(r=>r.src==='mdb:'+m.idMeal))return;put('recipes',uid(),{name:m.strMeal,time:'',tag,ingredients:ings,steps:m.strInstructions||'',img:m.strMealThumb,src:'mdb:'+m.idMeal});const b=sh.querySelector('#msave');b.disabled=true;b.innerHTML=ic('check',18)+' Dans mon carnet';toast('Ajoutée à ton carnet de recettes')};
+sh.querySelector('#mshop').onclick=()=>{let n=0;ings.forEach(x=>{const p=parseQuick(x);if(addItem(p.name,p.qty,'main'))n++});closeSheet();toast(n?`${n} ingrédient${n>1?'s':''} ajouté${n>1?'s':''} aux courses`:'Déjà sur la liste')}})},
 recipe:id=>{const r=find('recipes',id);if(!r)return;
-openSheet(`<h2>${esc(r.name)}</h2><div style="display:flex;gap:8px;flex-wrap:wrap;margin:-6px 0 12px">${r.time?`<span class="chip">${ic('clock',14)} ${esc(r.time)} min</span>`:''}${r.tag?`<span class="chip">${esc(r.tag)}</span>`:''}</div>
+openSheet(`${r.img?`<img class="mealimg" src="${esc(r.img)}" alt="">`:''}<h2>${esc(r.name)}</h2><div style="display:flex;gap:8px;flex-wrap:wrap;margin:-6px 0 12px">${r.time?`<span class="chip">${ic('clock',14)} ${esc(r.time)} min</span>`:''}${r.tag?`<span class="chip">${esc(r.tag)}</span>`:''}</div>
 <b>Ingrédients</b><div style="margin:6px 0 14px">${(r.ingredients||[]).map(x=>`<div class="ing">${ic('check',16)}<span>${esc(x)}</span></div>`).join('')||'<p class="qty">Aucun ingrédient noté</p>'}</div>
 ${r.steps?`<b>Préparation</b><p style="white-space:pre-wrap;margin:6px 0 14px">${esc(r.steps)}</p>`:''}
 <div class="acts"><button class="btn" id="ra">${ic('cart',20)} Aux courses</button><button class="btn ghost" id="rm">${ic('cal',20)} Au menu</button></div><div class="acts"><button class="btn ghost" id="re">${ic('edit',18)} Modifier</button><button class="btn ghost" id="rc">Fermer</button></div>`,s=>{
@@ -1098,7 +1161,7 @@ else if(id==='createf'){const {data,error}=await sb.rpc('create_household',{p_na
 }catch(err){authErr=frErr(err)}
 busy=false;render();
 });
-document.addEventListener('input',e=>{if(e.target.form&&e.target.form.id==='authf'){if(e.target.name==='email')authEmail=e.target.value;if(e.target.name==='name')authName=e.target.value}if(e.target.id==='qa')ui.qa=e.target.value;if(e.target.id==='td')ui.td=e.target.value;if(e.target.id==='rq'){ui.q=e.target.value;render()}if(e.target.classList.contains('codein'))e.target.value=e.target.value.toUpperCase()});
+document.addEventListener('input',e=>{if(e.target.form&&e.target.form.id==='authf'){if(e.target.name==='email')authEmail=e.target.value;if(e.target.name==='name')authName=e.target.value}if(e.target.id==='qa')ui.qa=e.target.value;if(e.target.id==='td')ui.td=e.target.value;if(e.target.id==='rq'){ui.q=e.target.value;render()}if(e.target.id==='dq'){ui.dq=e.target.value;clearTimeout(dTimer);dTimer=setTimeout(render,450)}if(e.target.classList.contains('codein'))e.target.value=e.target.value.toUpperCase()});
 let entT;const enter=()=>{const m=$('#main');m.classList.remove('enter');void m.offsetWidth;m.classList.add('enter');clearTimeout(entT);entT=setTimeout(()=>m.classList.remove('enter'),900)};
 addEventListener('hashchange',()=>{ui.q='';closeSheet();render();scrollTo(0,0);enter()});
 
