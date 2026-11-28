@@ -457,7 +457,7 @@ const house=()=>houses.find(h=>h.id===hid)||{};
 const isOwner=()=>house().role==='owner';
 const memberName=id=>{const m=members.find(x=>x.user_id===id);return m?(m.user_id===me?'toi':m.display_name||'Membre'):''};
 
-const FR={'Invalid login credentials':'E-mail ou mot de passe incorrect.','User already registered':'Un compte existe déjà avec cet e-mail.','Email not confirmed':'Confirme d’abord ton e-mail (regarde ta boîte de réception).','code_invalide':'Ce code d’invitation n’existe pas.','trop_essais':'Trop d’essais de code : réessaie dans une heure.','trop_de_foyers':'Tu as déjà créé 5 foyers, c’est le maximum.','Unable to validate email address: invalid format':'Adresse e-mail invalide.'};
+const FR={'Invalid login credentials':'E-mail ou mot de passe incorrect.','User already registered':'Un compte existe déjà avec cet e-mail.','Email not confirmed':'Confirme d’abord ton e-mail (regarde ta boîte de réception).','code_invalide':'Ce code d’invitation n’existe pas.','trop_essais':'Trop d’essais de code : réessaie dans une heure.','code_acces':'Code d’accès incorrect : demande-le à la personne qui t’a fait découvrir l’app.','trop_de_foyers':'Tu as déjà créé 5 foyers, c’est le maximum.','Unable to validate email address: invalid format':'Adresse e-mail invalide.'};
 const frErr=e=>{const m=(e&&(e.message||e.error_description))||String(e||'');if(/least 6|at least/i.test(m))return 'Mot de passe trop court (6 caractères minimum).';if(/rate limit/i.test(m))return 'Trop d’essais, réessaie dans quelques minutes.';if(/fetch|network/i.test(m))return 'Pas de connexion internet.';for(const k in FR)if(m.includes(k))return FR[k];return m||'Une erreur est survenue.'};
 
 const rowToObj=r=>({...(r.data||{}),id:r.id,_by:r.created_by});
@@ -581,6 +581,7 @@ return `${authErr?`<div class="banner">${esc(authErr)}</div>`:''}
 <form class="card" id="createf"><h2>${ic('home',20)} Créer mon foyer</h2><p class="hint">Tu pourras ensuite inviter les autres avec un code.</p>
 <label class="fld"><span>Nom du foyer</span><input name="name" maxlength="60" placeholder="ex : Famille Benali" required></label>
 <label class="fld"><span>Ton prénom</span><input name="display" value="${esc(nm)}" maxlength="40" required></label>
+<label class="fld"><span>Code d’accès</span><input name="access" class="codein" maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="Donné par la personne qui t’a fait découvrir l’app"></label>
 <button class="btn wide" ${busy?'disabled':''}>Créer le foyer</button></form>
 <div class="acts" style="margin-bottom:20px">${houses.length?`<button class="btn ghost" data-a="backHome">${ic('back',18)} Retour</button>`:''}<button class="btn ghost" data-a="logout">${ic('out',18)} Se déconnecter</button></div>`;
 }
@@ -656,6 +657,8 @@ return `<div class="tiles">${t('todo','check','À faire',tdn?`${tdn} aujourd’h
 `;
 }
 
+let accCode;const loadAcc=()=>{if(accCode!==undefined)return;accCode=null;sb.rpc('get_access_code').then(({data})=>{if(data){accCode=data;schedule()}}).catch(()=>{})};
+const accCard=()=>{loadAcc();return accCode?`<div class="card"><h2>${ic('users',20)} Nouveaux foyers</h2><p class="hint">Pour qu’une autre famille crée son propre foyer, donne-lui ce code d’accès. Sans lui, personne ne peut créer de foyer. Toi seul le vois.</p><div class="code" aria-label="Code d'accès">${esc(accCode)}</div><div class="acts"><button class="btn" data-a="shareAcc">${ic('share',18)} Envoyer</button><button class="btn ghost" data-a="copyAcc">${ic('copy',18)} Copier</button></div><button class="link" data-a="newAcc">Changer le code d’accès (l’ancien ne marchera plus)</button></div>`:''};
 function vFoyer(){
 const h=house(),link=location.origin+location.pathname+'?code='+encodeURIComponent(h.code||'');
 return `<div class="card"><div class="qty">Foyer</div><div style="display:flex;align-items:center;gap:8px"><div class="big" style="font-size:28px;white-space:normal;flex:1">${esc(h.name)}</div>${isOwner()?`<button class="ib" data-a="renameHouse" aria-label="Renommer">${ic('edit')}</button>`:''}</div></div>
@@ -664,6 +667,7 @@ return `<div class="card"><div class="qty">Foyer</div><div style="display:flex;a
 <div class="acts"><button class="btn" data-a="shareInvite">${ic('share',18)} Envoyer le lien</button><button class="btn ghost" data-a="copyInvite">${ic('copy',18)} Copier</button></div>
 ${isOwner()?`<button class="link" data-a="newCode">Changer le code (l’ancien ne marchera plus)</button>`:''}
 <input type="hidden" id="invlink" value="${esc(link)}"></div>
+${accCard()}
 <h3>Membres</h3><div class="list">${members.map(m=>`<div class="item"><div class="av">${esc((m.display_name||'?').trim().charAt(0).toUpperCase())}</div><div class="txt" ${m.user_id===me?'data-a="myName"':''}><span class="t">${esc(m.display_name||'Membre')}${m.user_id===me?' (toi)':''}</span><span class="s">${m.role==='owner'?'<span class="chip">Propriétaire</span>':'<span>Membre</span>'}${m.user_id===me?'<span>Toucher pour changer ton prénom</span>':''}</span></div>${isOwner()&&m.user_id!==me?`<button class="btn danger" data-a="kick" data-id="${esc(m.user_id)}">Retirer</button>`:''}</div>`).join('')}</div>
 ${houses.length>1?`<h3>Mes foyers</h3><div class="chips">${houses.map(x=>`<button class="${x.id===hid?'on':''}" data-a="switchHouse" data-id="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div>`:''}
 <div class="list"><button class="item rec" data-a="otherHouse"><span class="txt"><span class="t">Créer ou rejoindre un autre foyer</span></span>${ic('next',20)}</button>
@@ -1103,12 +1107,15 @@ theme:id=>{store.set('maison-theme',id==='auto'?null:id);applyTheme(id);render()
 authTab:id=>{authTab=id;authErr='';authMsg='';render()},
 forgot:async()=>{const em=$('#authf [name=email]').value.trim();if(!em){authErr='Écris d’abord ton e-mail, puis touche « Mot de passe oublié ».';render();return}
 const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});authErr=error?frErr(error):'';authMsg=error?'':'Si ce compte existe, un e-mail pour changer le mot de passe vient de partir.';render()},
-logout:async()=>{closeSheet();store.set('maison-nom',null);authTab='login';authErr='';authMsg='';await sb.auth.signOut();store.set('maison-foyer',null);location.hash='';afterSession(null)},
+logout:async()=>{closeSheet();store.set('maison-nom',null);accCode=undefined;authTab='login';authErr='';authMsg='';await sb.auth.signOut();store.set('maison-foyer',null);location.hash='';afterSession(null)},
 backHome:()=>{authErr='';openHouse(hid&&houses.some(h=>h.id===hid)?hid:houses[0].id)},
 otherHouse:()=>{authErr='';phase='household';render();scrollTo(0,0)},
 switchHouse:id=>{if(id!==hid)openHouse(id)},
 renameHouse:()=>form({title:'Nom du foyer',values:{name:house().name},fields:[{k:'name',label:'Nom',req:1}],onSave:async o=>{const {error}=await sb.from('households').update({name:o.name}).eq('id',hid);if(error)return toast(frErr(error));await loadHouses();render()}}),
 myName:()=>{const m=members.find(x=>x.user_id===me);form({title:'Ton prénom',values:{n:m&&m.display_name},fields:[{k:'n',label:'Prénom affiché dans ce foyer',req:1}],onSave:async o=>{const {error}=await sb.from('members').update({display_name:o.n.slice(0,40)}).match({household_id:hid,user_id:me});if(error)return toast(frErr(error));loadMembers()}})},
+copyAcc:()=>copyText(accCode||''),
+shareAcc:async()=>{const t=`Teste Ma Maison avec ta famille : ${location.origin+location.pathname}\nCrée ton compte, puis « Créer mon foyer » avec le code d’accès : ${accCode}`;if(navigator.share){try{await navigator.share({title:'Ma Maison',text:t})}catch(e){}}else copyText(t)},
+newAcc:()=>confirmSheet('Changer le code d’accès ?','L’ancien code ne permettra plus de créer de foyer. Les foyers déjà créés ne changent pas.','Changer le code',async()=>{const {data,error}=await sb.rpc('regenerate_access_code');if(error)return toast(frErr(error));accCode=data;render();toast('Nouveau code d’accès créé')}),
 copyInvite:()=>copyText(`Rejoins notre foyer sur Ma Maison : ${$('#invlink').value}\nCode : ${house().code}`),
 shareInvite:async()=>{const url=$('#invlink').value;if(navigator.share){try{await navigator.share({title:'Ma Maison',text:`Rejoins notre foyer « ${house().name} » sur Ma Maison (code ${house().code})`,url})}catch(e){}}else copyText(url)},
 newCode:()=>confirmSheet('Changer le code ?','L’ancien code et l’ancien lien ne marcheront plus. Les membres actuels restent dans le foyer.','Changer le code',async()=>{const {error}=await sb.rpc('regenerate_code',{h:hid});if(error)return toast(frErr(error));await loadHouses();render();toast('Nouveau code créé')}),
@@ -1240,7 +1247,7 @@ if(authTab==='signup'){const {data,error}=await sb.auth.signUp({email:f.elements
 else{const {error}=await sb.auth.signInWithPassword({email:f.elements.email.value.trim(),password:f.elements.password.value});if(error)throw error}
 }else if(id==='recf'){const {error}=await sb.auth.updateUser({password:f.elements.password.value});if(error)throw error;history.replaceState(null,'',location.pathname);phase='boot';busy=false;const {data}=await sb.auth.getSession();toast('Mot de passe changé');afterSession(data.session);return}
 else if(id==='joinf'){const {data,error}=await sb.rpc('join_household',{p_code:v('code'),p_display:v('display')});if(error)throw error;if(!data)throw new Error('code_invalide');store.set('maison-code',null);await loadHouses();busy=false;location.hash='';await openHouse(data);toast('Bienvenue dans le foyer !');return}
-else if(id==='createf'){const {data,error}=await sb.rpc('create_household',{p_name:v('name'),p_display:v('display')});if(error)throw error;store.set('maison-code',null);await loadHouses();busy=false;location.hash='foyer';await openHouse(data);toast('Foyer créé : invite ta famille');return}
+else if(id==='createf'){const {data,error}=await sb.rpc('create_household',{p_name:v('name'),p_display:v('display'),p_access:v('access')});if(error)throw error;if(!data)throw new Error('code_acces');store.set('maison-code',null);await loadHouses();busy=false;location.hash='foyer';await openHouse(data);toast('Foyer créé : invite ta famille');return}
 }catch(err){authErr=frErr(err)}
 busy=false;render();
 });

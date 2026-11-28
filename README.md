@@ -56,11 +56,11 @@ doit donner le même résultat que `md5sum app/index.html`.
 ## Sécurité
 - **Base** : RLS sur toutes les tables, droits minimaux (rien pour les visiteurs non connectés), seules colonnes modifiables = nom du foyer et prénom, auteur des données forcé côté serveur, 256 Ko max par donnée.
 - **Invitations** : 8 essais de code ratés par heure maximum ; 5 foyers maximum par personne.
+- **Nouveaux foyers** : créer un foyer demande le code d'accès de l'administrateur (affiché dans « Mon foyer » pour lui seul, modifiable) ; rejoindre un foyer existant ne demande que son code d'invitation.
 - **Fichiers** : bucket privé `papers`, accès limité aux membres du foyer, 8 Mo max, images/PDF seulement.
 - **App** : politique CSP (scripts et serveurs autorisés listés), bibliothèque Supabase figée en 2.119.0 avec empreinte SRI, liens externes filtrés (http/https), mots de passe de 8 caractères minimum.
 - **Relais `import-recipe`** : réservé aux utilisateurs connectés, refuse les adresses internes (y compris après redirection), 12 s et 4 Mo maximum.
-- **À régler dans le tableau de bord Supabase** (Authentication) : longueur minimale du mot de passe à 8, protection contre les mots de passe divulgués (si disponible sur l'offre), et fermer les inscriptions une fois toute la famille inscrite.
+- **À régler dans le tableau de bord Supabase** (Authentication) : longueur minimale du mot de passe à 8, protection contre les mots de passe divulgués (si disponible sur l'offre).
 
 ## Idées pas encore faites
 - Bouton « Installer l'app » / aide « Sur l'écran d'accueil ».
-- Fermer les inscriptions une fois la famille inscrite.

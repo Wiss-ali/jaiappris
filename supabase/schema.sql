@@ -233,3 +233,48 @@ create policy "quitter ou retirer" on public.members for delete to authenticated
 create index if not exists entries_created_by_idx on public.entries (created_by);
 create index if not exists entries_updated_by_idx on public.entries (updated_by);
 create index if not exists households_created_by_idx on public.households (created_by);
+
+-- ───────── Code d'accès pour créer un foyer (administrateur de l'app) ─────────
+create table if not exists private.admins (user_id uuid primary key references auth.users(id) on delete cascade);
+create table if not exists private.app_settings (key text primary key, value text not null);
+revoke all on private.admins, private.app_settings from public, anon, authenticated;
+-- insert into private.admins (user_id) values ('<id du compte administrateur>');
+create or replace function private.new_access_code() returns text language sql volatile set search_path = '' as $$
+  select string_agg(substr('ABCDEFGHJKLMNPQRSTUVWXYZ23456789', 1 + floor(random()*32)::int, 1), '') from generate_series(1, 8)
+$$;
+insert into private.app_settings (key, value) values ('access_code', private.new_access_code()) on conflict (key) do nothing;
+create or replace function private.is_admin() returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from private.admins a where a.user_id = auth.uid())
+$$;
+create or replace function public.get_access_code() returns text language plpgsql security definer set search_path = '' as $$
+begin
+  if not private.is_admin() then return null; end if;
+  return (select value from private.app_settings where key = 'access_code');
+end $$;
+create or replace function public.regenerate_access_code() returns text language plpgsql security definer set search_path = '' as $$
+declare c text;
+begin
+  if not private.is_admin() then raise exception 'interdit'; end if;
+  c := private.new_access_code();
+  update private.app_settings set value = c where key = 'access_code';
+  return c;
+end $$;
+drop function if exists public.create_household(text, text);
+create or replace function public.create_household(p_name text, p_display text, p_access text default null) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare h uuid;
+begin
+  if auth.uid() is null then raise exception 'non_connecte'; end if;
+  if (select count(*) from private.join_fails f where f.user_id = auth.uid() and f.at > now() - interval '1 hour') >= 8 then raise exception 'trop_essais'; end if;
+  if not private.is_admin() and upper(trim(coalesce(p_access, ''))) is distinct from (select value from private.app_settings where key = 'access_code') then
+    insert into private.join_fails (user_id) values (auth.uid());
+    return null;
+  end if;
+  if (select count(*) from public.households x where x.created_by = auth.uid()) >= 5 then raise exception 'trop_de_foyers'; end if;
+  insert into public.households (name, invite_code, created_by) values (left(trim(p_name), 60), public.new_code(), auth.uid()) returning id into h;
+  insert into public.members (household_id, user_id, display_name, role) values (h, auth.uid(), left(coalesce(nullif(trim(p_display), ''), 'Moi'), 40), 'owner');
+  return h;
+end $$;
+revoke execute on function private.new_access_code(), private.is_admin() from public, anon, authenticated;
+revoke execute on function public.create_household(text,text,text), public.get_access_code(), public.regenerate_access_code() from public, anon;
+grant execute on function public.create_household(text,text,text), public.get_access_code(), public.regenerate_access_code() to authenticated;
