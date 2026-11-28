@@ -45,6 +45,8 @@ doit donner le même résultat que `md5sum app/index.html`.
 - En-têtes : `SCENES.svg(clé)` dessine des illustrations « papier découpé 3D » en SVG (couches ondulées + objets par section), titre dans une étiquette `.tag`.
 - Scanner : `openScanner` (caméra + cadre A4/Carte/Ticket, filtre document) et `pdfFromJpegs` (PDF fait maison) ; PDF rangés dans `data.photos` (.pdf).
 - Recettes › Découvrir : TheMealDB (API gratuite, clé de test « 1 »), chargée à la demande ; `ING_FR`/`MEAS` traduisent ingrédients et mesures ; recettes ajoutées gardent `img` et `src: mdb:<id>`.
+- Recettes › Découvrir › En français : jeu de données METRO France (data.gouv.fr, Licence Ouverte), chargé à la demande, filtré sans porc ni alcool (`metOk`), quantités recalculées (`scaleQ`).
+- Import par lien : fonction Supabase `import-recipe` (supabase/functions/import-recipe) qui lit le JSON-LD schema.org/Recipe ; réservée aux utilisateurs connectés.
 - `sw(col,id,html)` = ligne qu'on peut glisser vers la gauche pour la supprimer.
 - Photos des papiers : bucket Storage privé `papers`, chemin `<id foyer>/<id>.jpg`, images réduites à 1600 px (JPEG ~70 %) avant envoi ; liste des chemins dans `data.photos`.
 

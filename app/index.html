@@ -336,6 +336,15 @@ main.enter .tiles>*:nth-child(2){animation-delay:.05s}main.enter .tiles>*:nth-ch
 .instr summary{font-weight:700;cursor:pointer}
 .instr p{white-space:pre-wrap;margin:10px 0 0;font-size:14px;color:var(--ink)}
 .rthumb{width:46px;height:46px;border-radius:14px;object-fit:cover;flex:none;box-shadow:0 0 0 1px var(--hair)}
+/* Recettes METRO + import */
+.seg2{margin-bottom:12px}
+.mart{display:grid;place-items:center;aspect-ratio:1;width:100%;position:relative;overflow:hidden;background:radial-gradient(120% 80% at 50% 115%,color-mix(in srgb,var(--mc) 70%,#000 0%) 0 38%,transparent 39%),radial-gradient(110% 70% at 20% 105%,color-mix(in srgb,var(--mc) 80%,#fff 0%) 0 45%,transparent 46%),linear-gradient(180deg,color-mix(in srgb,var(--mc) 35%,#fff),color-mix(in srgb,var(--mc) 70%,#fff))}
+.mart::after{content:"";position:absolute;inset:auto -10% -18% -10%;height:46%;border-radius:50% 50% 0 0;background:color-mix(in srgb,var(--mc) 85%,#000 8%);box-shadow:0 -6px 14px rgb(0 0 0/.12)}
+.mart em{font-style:normal;font-size:46px;position:relative;z-index:1;filter:drop-shadow(0 6px 8px rgb(0 0 0/.22));transform:translateY(-6%)}
+div.mealimg.mart em{font-size:84px}
+.pstep{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:15px}.pstep span{color:var(--mute);font-size:14px}
+.instr ol{margin:10px 0 0;padding-left:20px;font-size:14px}.instr li{margin:0 0 8px}
+.imp{margin-bottom:12px}
 /* Scanner */
 .scan{position:fixed;inset:0;z-index:50;background:#000;color:#fff;overflow:hidden;touch-action:none;animation:fadein .2s ease}
 @keyframes fadein{from{opacity:0}}
@@ -678,8 +687,10 @@ if(t==='q'){const q=v.trim().toLowerCase(),en=FR_ING[q]||q;const [a,b]=await Pro
 else{const j=await mdb(url);list=j.meals||[]}
 list.forEach(m=>{if(m.strInstructions)MEAL[m.idMeal]=m});DC[key]={list:list.filter(m=>m.strCategory!=='Pork').slice(0,60)}}catch(e){DC[key]={err:1}}schedule()})()}
 const dKey=()=>ui.dq&&ui.dq.trim().length>1?'q:'+ui.dq.trim():(ui.dcat||'pop');
-function vDisc(){const key=dKey();loadDisc(key);const d=DC[key]||{};
-return `<label class="search">${ic('search',20)}<input id="dq" placeholder="Chercher : poulet, soupe, tajine…" value="${esc(ui.dq||'')}" enterkeyhint="search" autocomplete="off" aria-label="Chercher une recette"></label>
+function vDisc(){const src=ui.dsrc||'fr';const sw2=`<div class="seg seg2"><button class="${src==='fr'?'on':''}" data-a="dsrc" data-id="fr">🇫🇷 En français</button><button class="${src==='world'?'on':''}" data-a="dsrc" data-id="world">🌍 Du monde</button></div>`;
+if(src==='fr')return sw2+vMetro();
+const key=dKey();loadDisc(key);const d=DC[key]||{};
+return sw2+`<label class="search">${ic('search',20)}<input id="dq" placeholder="Chercher : poulet, soupe, tajine…" value="${esc(ui.dq||'')}" enterkeyhint="search" autocomplete="off" aria-label="Chercher une recette"></label>
 <div class="chips">${DCH.map(([k,l])=>`<button class="${!ui.dq&&(ui.dcat||'pop')===k?'on':''}" data-a="dcat" data-id="${k}">${l}</button>`).join('')}</div>
 ${d.loading?`<div class="dgrid">${'<div class="dcard sk"><i></i><b></b></div>'.repeat(6)}</div>`:d.err?`<div class="card">${empty('alert','Pas de connexion','Les idées de recettes ont besoin d’internet. Réessaie dans un instant.')}<button class="btn ghost wide" data-a="dretry">Réessayer</button></div>`
 :d.list&&d.list.length?`<div class="dgrid">${d.list.map(m=>`<button class="dcard" data-a="meal" data-id="${esc(m.idMeal)}"><img src="${esc(m.strMealThumb)}/preview" alt="" loading="lazy" decoding="async"><b>${esc(m.strMeal)}</b>${m.strArea||m.strCategory?`<span>${esc([CAT_FR[m.strCategory]||m.strCategory,AREA_FR[m.strArea]||m.strArea].filter(Boolean).join(' · '))}</span>`:''}</button>`).join('')}</div>`
@@ -688,14 +699,55 @@ ${d.loading?`<div class="dgrid">${'<div class="dcard sk"><i></i><b></b></div>'.r
 const MEAS=[[/\b(tablespoons?|tbsps?|tbs)\b/gi,'c. à soupe'],[/\b(teaspoons?|tsps?)\b/gi,'c. à café'],[/\bcups?\b/gi,'tasse(s)'],[/\bpinch(es)?\b/gi,'pincée'],[/\bhandfuls?\b/gi,'poignée'],[/\bcloves?\b/gi,'gousse(s)'],[/\bchopped\b/gi,'haché'],[/\bsliced\b/gi,'émincé'],[/\bdiced\b/gi,'en dés'],[/\bminced\b/gi,'haché'],[/\bgrated\b/gi,'râpé'],[/\bfinely\b/gi,'finement'],[/\blarge\b/gi,'gros'],[/\bsmall\b/gi,'petit'],[/\bmedium\b/gi,'moyen'],[/\bto taste\b/gi,'selon le goût'],[/\bto serve\b/gi,'pour servir'],[/\bfor frying\b/gi,'pour la friture'],[/\bdash\b/gi,'trait'],[/\bbunch\b/gi,'botte'],[/\bcan\b/gi,'boîte'],[/\bslices?\b/gi,'tranche(s)'],[/\bpiece(s)?\b/gi,'morceau(x)'],[/\bpinch\b/gi,'pincée'],[/\band\b/gi,'et'],[/\bof\b/gi,'de'],[/\bfresh\b/gi,'frais']];
 const trMeas=q=>MEAS.reduce((t,[r,f])=>t.replace(r,f),String(q||''));
 function mealIngs(m){const out=[];for(let i=1;i<=20;i++){const n=(m['strIngredient'+i]||'').trim();if(!n)continue;const q=trMeas((m['strMeasure'+i]||'').trim());out.push((q?q+' ':'')+trIng(n))}return out}
+/* ── Recettes METRO France (data.gouv.fr, Licence Ouverte) : sans porc ni alcool ── */
+const METRO_URL='https://static.data.gouv.fr/resources/recettes-de-chefs-pour-professionnels/20261006-070201/metro-chef-recipes.json';
+const WRX=s=>new RegExp('(^|[^a-zà-ÿœæ])('+s+')(?![a-zà-ÿœæ])','i');
+const RX_PORK=WRX("porcs?|cochons?|lards?|lardons?|jambons?|bacon|chorizo|saucissons?|pancetta|prosciutto|coppa|mortadelle|rillettes?|andouillettes?|andouilles?|boudins?|saindoux|guanciale|speck|serrano|pata negra|bellota|lomo|travers|échine|poitrine fumée|chipolatas?|knack|cervelas|rosette|couenne|gélatine|porchetta|n?'?nduja|salamis?|salamini|culatello|lonzo|figatelli|saucisses?");
+const RX_ALC=WRX("vins?|rhums?|vodka|whiske?y|gin|cognac|armagnac|calvados|bières?|champagne|liqueurs?|porto|madère|kirsch|grand marnier|cointreau|amaretto|sakés?|marsala|pastis|tequila|triple sec|prosecco|crémant|cidres?|vermouth|martini|campari|ap[ée]rol|limoncello|chartreuse|absinthe|brandy|bourbon|mezcal|xérès|sherry|noilly|banyuls|muscat|mirin|baileys|kahlua|poire williams|eau-de-vie|sauternes|pineau|lillet|spritz|hydromel");
+const metOk=r=>{if(/cocktail/i.test((r.category&&(r.category.slug+' '+r.category.fr))||''))return false;
+const t=(r.title+' | '+(r.ingredients||[]).map(i=>i.ingredient).join(' | ')).toLowerCase().replace(/vinaigre de vins?/g,'vinaigre').replace(/gélatine[^|]*halal/g,'');return !RX_PORK.test(t)&&!RX_ALC.test(t)};
+const MCAT={'Desserts':['🍰','#f6a5b8'],'Poissons et fruits de mer':['🐟','#7fb6e8'],'Viandes':['🥩','#e8907a'],'Cuisine asiatique':['🥢','#f2b36b'],'Snacking':['🥪','#e6c36a'],'Cuisine italienne':['🍝','#9fd08f'],'Plats du jour':['🍲','#f0a96b'],'Pizzas':['🍕','#f28b6b'],"Plats d'hiver":['🥘','#c9a27e'],'Sauces':['🥣','#e7c88f'],'Cuisine végétale':['🥗','#8fd1a3'],'Fromages':['🧀','#f3d36b'],'Planches apéritives':['🫒','#b5c97a'],'Réceptions':['🎉','#c7a7f0'],'Burgers':['🍔','#e9a46f'],'Cuisine durable':['🌱','#86c98f']};
+const mcat=c=>MCAT[c]||['🍽️','#b8c4d6'];
+let MET=null,metState='';
+function loadMetro(){if(MET||metState==='loading')return;metState='loading';
+fetch(METRO_URL).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{MET=d.filter(metOk).map(r=>({id:r.recipe_id,t:r.title,c:r.category.fr,s:+r.servings||4,m:(r.duration&&r.duration.minutes)||0,d:(r.difficulty&&r.difficulty.fr)||'',chef:r.chef||'',intro:r.intro||'',url:r.url||'',ing:(r.ingredients||[]).map(i=>({q:i.quantity||'',n:i.ingredient||'',sec:i.section||''})),st:(r.steps||[]).map(x=>({sec:x.section||'',t:x.text||''}))})).sort((a,b)=>a.t.localeCompare(b.t,'fr'));metState=''}).catch(()=>{metState='err'}).finally(schedule)}
+const fmtN=v=>{if(v>=100)return String(Math.round(v/5)*5);if(v>=10)return String(Math.round(v));const r=Math.round(v*10)/10;return String(r).replace('.',',')};
+function scaleQ(q,f){if(f===1||!q)return q;const m=String(q).trim().match(/^(\d+\/\d+|\d+(?:[.,]\d+)?)\s*(.*)$/);if(!m)return q;const v=m[1].includes('/')?(([a,b])=>a/b)(m[1].split('/').map(Number)):parseFloat(m[1].replace(',','.'));const metric=/^(g|gr|kg|mg|l|cl|ml|dl)\b/i.test(m[2]);let w=v*f;if(!metric){w=w<1?(w<.4?.25:w<.75?.5:1):Math.round(w*2)/2;const fr={'0.25':'¼','0.5':'½'}[String(w)];if(fr)return fr+(m[2]?' '+m[2]:'');if(w%1)return String(Math.floor(w))+'½'+(m[2]?' '+m[2]:'')}return fmtN(w)+(m[2]?(/^[a-zA-Zµ]{1,3}$/.test(m[2])?'':' ')+m[2]:'')}
+const metIngs=(r,n)=>r.ing.map(i=>{const q=scaleQ(i.q,n/r.s);return (q?q+' ':'')+i.n})
+function vMetro(){loadMetro();
+if(!MET)return metState==='err'?`<div class="card">${empty('alert','Pas de connexion','Les recettes ont besoin d’internet la première fois.')}<button class="btn ghost wide" data-a="mretry">Réessayer</button></div>`:`<div class="dgrid">${'<div class="dcard sk"><i></i><b></b></div>'.repeat(6)}</div>`;
+const q=(ui.mq||'').trim().toLowerCase(),cat=ui.mcat||'';
+const cats=[...new Set(MET.map(r=>r.c))].sort((a,b)=>MET.filter(r=>r.c===b).length-MET.filter(r=>r.c===a).length);
+let a=MET.filter(r=>(!cat||(cat==='fast'?r.m&&r.m<=30:r.c===cat))&&(!q||r.t.toLowerCase().includes(q)||r.ing.some(i=>i.n.toLowerCase().includes(q))));
+const lim=ui.mlim||40;
+return `<label class="search">${ic('search',20)}<input id="mq" placeholder="Chercher un plat ou un ingrédient" value="${esc(ui.mq||'')}" autocomplete="off" aria-label="Chercher une recette"></label>
+<div class="chips"><button class="${!cat?'on':''}" data-a="mcat" data-id="">Toutes (${MET.length})</button><button class="${cat==='fast'?'on':''}" data-a="mcat" data-id="fast">⚡ Rapides</button>${cats.map(c=>`<button class="${cat===c?'on':''}" data-a="mcat" data-id="${esc(c)}">${mcat(c)[0]} ${esc(c)}</button>`).join('')}</div>
+${a.length?`<div class="dgrid">${a.slice(0,lim).map(r=>{const [e,col]=mcat(r.c);return `<button class="dcard mcard" data-a="metro" data-id="${esc(r.id)}" style="--mc:${col}"><i class="mart" aria-hidden="true"><em>${e}</em></i><b>${esc(r.t)}</b><span>${r.m?r.m+' min · ':''}${r.s} pers.${r.d?' · '+esc(r.d):''}</span></button>`}).join('')}</div>${a.length>lim?`<button class="btn ghost wide" data-a="mmore" style="margin-bottom:14px">Voir plus (${a.length-lim})</button>`:''}`
+:`<div class="card">${empty('search','Aucune recette trouvée','Essaie un autre mot ou une autre catégorie.')}</div>`}
+<p class="credit">Recettes de chefs <a href="https://www.data.gouv.fr/datasets/recettes-de-chefs-pour-professionnels" target="_blank" rel="noopener">METRO France</a> (Licence Ouverte) · sans porc ni alcool</p>`}
+/* ── Import d'une recette par lien (relais Supabase « import-recipe ») ── */
+function recPreview(o){const ings=o.ingredients||[],st=o.steps||[];const saved=S.recipes.find(r=>r.src===o.src);
+openSheet(`${o.img?`<img class="mealimg" src="${esc(o.img)}" alt="" onerror="this.remove()">`:o.art?`<div class="mealimg mart" style="--mc:${o.art[1]}"><em>${o.art[0]}</em></div>`:''}<h2>${esc(o.name)}</h2><div style="display:flex;gap:8px;flex-wrap:wrap;margin:-6px 0 12px">${(o.chips||[]).map(c=>`<span class="chip">${esc(c)}</span>`).join('')}</div>
+${o.serv?`<div class="pstep"><b>Pour</b><div class="step"><button type="button" id="pm" aria-label="Moins de personnes">${ic('minus',18)}</button><b id="pn">${o.serv}</b><button type="button" id="pp" aria-label="Plus de personnes">${ic('plus',18)}</button></div><span>personne(s)</span></div>`:''}
+<b>Ingrédients</b><div id="ping" style="margin:6px 0 14px"></div>
+${st.length?`<details class="instr" ${o.openSteps?'open':''}><summary>Préparation (${st.length} étape${st.length>1?'s':''})</summary><ol>${st.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></details>`:''}
+<div class="acts"><button class="btn" id="psave" ${saved?'disabled':''}>${ic(saved?'check':'book',18)} ${saved?'Dans mon carnet':'Ajouter au carnet'}</button><button class="btn ghost" id="pshop">${ic('cart',18)} Aux courses</button></div>
+<div class="acts">${o.url?`<a class="btn ghost" href="${esc(o.url)}" target="_blank" rel="noopener">Voir la source</a>`:''}<button class="btn ghost" id="pclose">Fermer</button></div>${o.credit?`<p class="credit">${o.credit}</p>`:''}`,sh=>{
+let n=o.serv||0;const cur=()=>o.scale?o.scale(n):ings;
+const draw=()=>{sh.querySelector('#ping').innerHTML=cur().map(x=>`<div class="ing">${ic('check',16)}<span>${esc(x)}</span></div>`).join('')||'<p class="qty">Aucun ingrédient</p>';const pn=sh.querySelector('#pn');if(pn)pn.textContent=n};draw();
+const pm=sh.querySelector('#pm'),pp=sh.querySelector('#pp');if(pm){pm.onclick=()=>{if(n>1){n--;draw()}};pp.onclick=()=>{if(n<50){n++;draw()}}}
+sh.querySelector('#pclose').onclick=closeSheet;
+sh.querySelector('#psave').onclick=()=>{if(S.recipes.some(r=>r.src===o.src))return;put('recipes',uid(),{name:o.name,time:o.time||'',tag:o.tag||'',ingredients:cur(),steps:st.map((x,i)=>(i+1)+'. '+x).join('\n'),img:o.img||'',src:o.src,url:o.url||'',serv:n||''});const b=sh.querySelector('#psave');b.disabled=true;b.innerHTML=ic('check',18)+' Dans mon carnet';toast('Ajoutée à ton carnet de recettes')};
+sh.querySelector('#pshop').onclick=()=>{let k=0;cur().forEach(x=>{const p=parseQuick(x);if(addItem(p.name,p.qty,'main'))k++});closeSheet();toast(k?`${k} ingrédient${k>1?'s':''} ajouté${k>1?'s':''} aux courses`:'Déjà sur la liste')}})}
 function vRecettes(){
 const tab=ui.recTab||'mine';
 const seg=`<div class="seg"><button class="${tab==='mine'?'on':''}" data-a="recTab" data-id="mine">Mon carnet (${S.recipes.length})</button><button class="${tab==='disc'?'on':''}" data-a="recTab" data-id="disc">${ic('search',16)} Découvrir</button></div>`;
 if(tab==='disc')return seg+vDisc();
 const q=ui.q.trim().toLowerCase();
 const a=S.recipes.filter(r=>!q||r.name.toLowerCase().includes(q)||(r.ingredients||[]).some(i=>i.toLowerCase().includes(q))).sort((a,b)=>a.name.localeCompare(b.name,'fr'));
-return seg+`<label class="search">${ic('search',20)}<input id="rq" placeholder="Chercher un plat ou un ingrédient" value="${esc(ui.q)}" aria-label="Chercher"></label>
-${a.length?`<div class="list">${a.map(r=>sw('recipes',r.id,`<button class="item rec" data-a="recipe" data-id="${esc(r.id)}">${r.img?`<img class="rthumb" src="${esc(r.img)}/preview" alt="" loading="lazy">`:''}<span class="txt"><span class="t">${esc(r.name)}</span><span class="s">${r.time?`<span>${ic('clock',14)} ${esc(r.time)} min</span>`:''}<span>${(r.ingredients||[]).length} ingrédient${(r.ingredients||[]).length>1?'s':''}</span>${r.tag?`<span class="chip">${esc(r.tag)}</span>`:''}</span></span></button>`)).join('')}</div>`
+return seg+`<button class="btn ghost wide imp" data-a="importLink">${ic('share',18)} Importer une recette depuis un lien</button>
+<label class="search">${ic('search',20)}<input id="rq" placeholder="Chercher un plat ou un ingrédient" value="${esc(ui.q)}" aria-label="Chercher"></label>
+${a.length?`<div class="list">${a.map(r=>sw('recipes',r.id,`<button class="item rec" data-a="recipe" data-id="${esc(r.id)}">${r.img?`<img class="rthumb" src="${esc(r.img)}${String(r.src||'').startsWith('mdb:')?'/preview':''}" alt="" loading="lazy" onerror="this.remove()">`:''}<span class="txt"><span class="t">${esc(r.name)}</span><span class="s">${r.time?`<span>${ic('clock',14)} ${esc(r.time)} min</span>`:''}<span>${(r.ingredients||[]).length} ingrédient${(r.ingredients||[]).length>1?'s':''}</span>${r.tag?`<span class="chip">${esc(r.tag)}</span>`:''}</span></span></button>`)).join('')}</div>`
 :`<div class="card">${empty('book',q?'Aucun résultat':'Carnet vide','Ajoute tes plats préférés, ou pioche des idées dans « Découvrir ».')}${q?'':`<button class="btn ghost wide" data-a="recTab" data-id="disc">${ic('search',18)} Découvrir des recettes</button>`}</div>`}`;
 }
 
@@ -1083,6 +1135,23 @@ addRecipe:()=>ACT.editRecipe(null),
 editRecipe:id=>{const r=id&&find('recipes',id);form({title:r?'Modifier la recette':'Nouvelle recette',focus:!r,values:r||{},fields:[{k:'name',label:'Nom du plat',req:1},[{k:'time',label:'Temps (min)',type:'number'},{k:'tag',label:'Catégorie',ph:'ex : Rapide',list:['Rapide','Plat familial','Végétarien','Poisson','Dessert']}],{k:'ingredients',label:'Ingrédients (un par ligne)',type:'lines',ph:'500 g viande hachée\n2 oignons\n1 boîte tomates'},{k:'steps',label:'Préparation',type:'area'}],
 onSave:o=>r?upd('recipes',r,o):put('recipes',uid(),o),onDelete:r?()=>removeWithUndo('recipes',r,'Recette'):null})},
 recTab:id=>{ui.recTab=id;render()},
+dsrc:id=>{ui.dsrc=id;render()},
+mcat:id=>{ui.mcat=id;ui.mlim=40;render()},
+mmore:()=>{ui.mlim=(ui.mlim||40)+40;render()},
+mretry:()=>{metState='';render()},
+metro:id=>{const r=MET&&MET.find(x=>x.id===id);if(!r)return;const n0=r.s>6?4:r.s;
+recPreview({name:r.t,art:mcat(r.c),chips:[r.c,r.m?r.m+' min':'',r.d,r.chef?'Chef '+r.chef:''].filter(Boolean),serv:n0,scale:n=>metIngs(r,n),ingredients:metIngs(r,n0),steps:r.st.map(x=>x.t),tag:r.c,time:r.m||'',src:'metro:'+r.id,url:r.url,credit:'Recette METRO France · data.gouv.fr (Licence Ouverte)'})},
+importLink:()=>{openSheet(`<h2>Importer une recette</h2><p class="hint">Copie le lien d’une recette (Marmiton, 750g, Cuisine AZ, un blog…) puis colle-le ici. L’app récupère le nom, la photo, les ingrédients et les étapes.</p>
+<form id="ilf"><label class="fld"><span>Lien de la recette</span><input id="ilink" type="url" inputmode="url" placeholder="https://…" autocomplete="off" autocapitalize="off" required></label><p class="err" id="ilerr" hidden></p>
+<div class="acts"><button type="button" class="btn ghost" id="ilpaste">Coller</button><button class="btn" id="ilgo">Importer</button></div></form>`,sh=>{
+const inp=sh.querySelector('#ilink'),er=sh.querySelector('#ilerr'),go=sh.querySelector('#ilgo');setTimeout(()=>inp.focus(),80);
+sh.querySelector('#ilpaste').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(t){inp.value=t.trim();}}catch(e){toast('Appuie longuement dans le champ puis « Coller »')}};
+sh.querySelector('#ilf').onsubmit=async e=>{e.preventDefault();const url=(inp.value.match(/https?:\/\/\S+/)||[inp.value])[0].trim();if(!/^https?:\/\//.test(url)){er.hidden=false;er.textContent='Colle un lien qui commence par https://';return}
+er.hidden=true;go.disabled=true;go.textContent='Import…';
+let res=null,msg='';try{const {data,error}=await sb.functions.invoke('import-recipe',{body:{url}});if(error){try{msg=(await error.context.json()).error}catch(_){msg=''}throw error}res=data}catch(err){msg=msg||'Import impossible : vérifie le lien et ta connexion.'}
+if(!$('#scrim').classList.contains('on'))return;
+if(!res||res.error){go.disabled=false;go.textContent='Importer';er.hidden=false;er.textContent=(res&&res.error)||msg;return}
+recPreview({name:res.name,img:res.image,chips:[res.site,res.minutes?res.minutes+' min':'',res.servings?res.servings+' pers.':''].filter(Boolean),ingredients:res.ingredients,steps:res.steps,time:res.minutes||'',tag:'',src:'url:'+res.url,url:res.url,openSteps:false})}})},
 dcat:id=>{if(id==='rnd'){ACT.meal('rnd');return}ui.dcat=id;ui.dq='';render()},
 dretry:()=>{delete DC[dKey()];render()},
 meal:async id=>{openSheet(`<div class="mealsk"><div class="sk" style="aspect-ratio:16/10;border-radius:20px"></div><p class="hint" style="text-align:center;margin-top:14px">Chargement de la recette…</p></div>`);
@@ -1103,7 +1172,7 @@ recipe:id=>{const r=find('recipes',id);if(!r)return;
 openSheet(`${r.img?`<img class="mealimg" src="${esc(r.img)}" alt="">`:''}<h2>${esc(r.name)}</h2><div style="display:flex;gap:8px;flex-wrap:wrap;margin:-6px 0 12px">${r.time?`<span class="chip">${ic('clock',14)} ${esc(r.time)} min</span>`:''}${r.tag?`<span class="chip">${esc(r.tag)}</span>`:''}</div>
 <b>Ingrédients</b><div style="margin:6px 0 14px">${(r.ingredients||[]).map(x=>`<div class="ing">${ic('check',16)}<span>${esc(x)}</span></div>`).join('')||'<p class="qty">Aucun ingrédient noté</p>'}</div>
 ${r.steps?`<b>Préparation</b><p style="white-space:pre-wrap;margin:6px 0 14px">${esc(r.steps)}</p>`:''}
-<div class="acts"><button class="btn" id="ra">${ic('cart',20)} Aux courses</button><button class="btn ghost" id="rm">${ic('cal',20)} Au menu</button></div><div class="acts"><button class="btn ghost" id="re">${ic('edit',18)} Modifier</button><button class="btn ghost" id="rc">Fermer</button></div>`,s=>{
+<div class="acts"><button class="btn" id="ra">${ic('cart',20)} Aux courses</button><button class="btn ghost" id="rm">${ic('cal',20)} Au menu</button></div>${r.url?`<a class="link" href="${esc(r.url)}" target="_blank" rel="noopener">Voir la recette d’origine</a>`:''}<div class="acts"><button class="btn ghost" id="re">${ic('edit',18)} Modifier</button><button class="btn ghost" id="rc">Fermer</button></div>`,s=>{
 s.querySelector('#rc').onclick=closeSheet;
 s.querySelector('#re').onclick=()=>ACT.editRecipe(id);
 s.querySelector('#ra').onclick=()=>{let n=0;(r.ingredients||[]).forEach(x=>{const p=parseQuick(x);if(addItem(p.name,p.qty,'main'))n++});closeSheet();toast(n?`${n} ingrédient${n>1?'s':''} ajouté${n>1?'s':''} aux courses`:'Déjà sur la liste')};
@@ -1161,7 +1230,7 @@ else if(id==='createf'){const {data,error}=await sb.rpc('create_household',{p_na
 }catch(err){authErr=frErr(err)}
 busy=false;render();
 });
-document.addEventListener('input',e=>{if(e.target.form&&e.target.form.id==='authf'){if(e.target.name==='email')authEmail=e.target.value;if(e.target.name==='name')authName=e.target.value}if(e.target.id==='qa')ui.qa=e.target.value;if(e.target.id==='td')ui.td=e.target.value;if(e.target.id==='rq'){ui.q=e.target.value;render()}if(e.target.id==='dq'){ui.dq=e.target.value;clearTimeout(dTimer);dTimer=setTimeout(render,450)}if(e.target.classList.contains('codein'))e.target.value=e.target.value.toUpperCase()});
+document.addEventListener('input',e=>{if(e.target.form&&e.target.form.id==='authf'){if(e.target.name==='email')authEmail=e.target.value;if(e.target.name==='name')authName=e.target.value}if(e.target.id==='qa')ui.qa=e.target.value;if(e.target.id==='td')ui.td=e.target.value;if(e.target.id==='rq'){ui.q=e.target.value;render()}if(e.target.id==='mq'){ui.mq=e.target.value;ui.mlim=40;clearTimeout(dTimer);dTimer=setTimeout(render,250)}if(e.target.id==='dq'){ui.dq=e.target.value;clearTimeout(dTimer);dTimer=setTimeout(render,450)}if(e.target.classList.contains('codein'))e.target.value=e.target.value.toUpperCase()});
 let entT;const enter=()=>{const m=$('#main');m.classList.remove('enter');void m.offsetWidth;m.classList.add('enter');clearTimeout(entT);entT=setTimeout(()=>m.classList.remove('enter'),900)};
 addEventListener('hashchange',()=>{ui.q='';closeSheet();render();scrollTo(0,0);enter()});
 
