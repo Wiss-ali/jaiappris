@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Ma Maison">
 <title>Ma Maison</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Ma+Shan+Zheng&family=Kaushan+Script&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#f3f2ef,#111113);
@@ -308,17 +308,18 @@ main.enter .tiles>*:nth-child(2){animation-delay:.05s}main.enter .tiles>*:nth-ch
 .pills input:focus-visible+span{outline:3px solid var(--brand);outline-offset:2px}
 .seg.s4 button{font-size:13px;flex:auto;padding:0 8px;white-space:nowrap}
 .seg .cnt{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:4px;border-radius:99px;background:var(--brand-soft);color:var(--brand-d);font-size:11px;font-weight:800;vertical-align:1px}
-/* En-têtes peinture chinoise */
-.top{--hov:light-dark(rgb(0 0 0/0),rgb(8 10 14/.5));color:light-dark(var(--hink,#2f3a3f),#f5eee4);background:var(--hbg,#efe7dc);justify-content:center;align-items:center;text-align:center;padding:calc(58px + env(safe-area-inset-top)) 18px 60px}
-.top::after{background:var(--hov)}
-.top h1{font:400 clamp(42px,13.5vw,60px)/1.05 'Ma Shan Zheng','Kaushan Script',cursive;letter-spacing:0;margin:0;display:inline-flex;align-items:center;justify-content:center;gap:10px;max-width:100%;text-shadow:0 0 18px light-dark(rgb(255 255 255/.8),rgb(0 0 0/.55)),0 0 4px light-dark(rgb(255 255 255/.6),rgb(0 0 0/.4))}
-.top h1 span{overflow-wrap:anywhere}
-.top h1 .seal{font:400 20px/1 'Ma Shan Zheng',serif;font-style:normal;color:#fff;background:var(--hsun,#c8402e);width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:7px;transform:rotate(-5deg) translateY(-14px);box-shadow:inset 0 0 0 2px rgb(255 255 255/.45),0 2px 8px rgb(0 0 0/.15);text-shadow:none}
-.top p{font-weight:600;opacity:.85;margin-top:6px;font-size:14.5px;text-shadow:0 0 10px light-dark(rgb(255 255 255/.9),rgb(0 0 0/.6))}
-.top .back,.top .sync{background:light-dark(rgb(255 255 255/.5),rgb(255 255 255/.14));color:light-dark(var(--hink),#fff);border-color:light-dark(rgb(255 255 255/.75),rgb(255 255 255/.22))}
-.top .dot{background:light-dark(rgb(0 0 0/.22),rgb(255 255 255/.55))}
-.top::before{transform:none;animation:heroin .6s ease-out both;background-position:center 62%}
+/* En-têtes papier découpé 3D */
+.top{--hov:light-dark(rgb(0 0 0/0),rgb(8 10 14/.42));color:light-dark(var(--hink,#2f3a3f),#f3f1ee);background:var(--hbg,#efe7dc);justify-content:center;align-items:center;text-align:center;padding:calc(58px + env(safe-area-inset-top)) 18px 64px}
+.top::before{transform:none;animation:heroin .6s ease-out both;background-position:center 60%}
 @keyframes heroin{from{opacity:.4}}
+.top::after{background:var(--hov)}
+.top .tag{background:light-dark(#fffdf8,rgb(30 31 36/.92));padding:12px 22px 13px;border-radius:20px;max-width:100%;transform:rotate(-1.5deg);box-shadow:0 2px 0 light-dark(rgb(0 0 0/.06),rgb(0 0 0/.3)),0 12px 26px -8px rgb(40 20 10/.4);animation:tagin .5s var(--spring,ease) both}
+@keyframes tagin{from{transform:rotate(-1.5deg) translateY(10px) scale(.96);opacity:0}}
+.top h1{font:800 clamp(30px,9.5vw,40px)/1.05 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.035em;margin:0;text-shadow:none}
+.top h1 span{overflow-wrap:anywhere}
+.top p{font-weight:600;opacity:.72;margin:5px 0 0;font-size:13.5px;text-shadow:none}
+.top .back,.top .sync{background:light-dark(rgb(255 255 255/.6),rgb(30 31 36/.6));color:light-dark(var(--hink),#fff);border-color:light-dark(rgb(255 255 255/.8),rgb(255 255 255/.16))}
+.top .dot{background:light-dark(rgb(0 0 0/.22),rgb(255 255 255/.55))}
 /* Scanner */
 .scan{position:fixed;inset:0;z-index:50;background:#000;color:#fff;overflow:hidden;touch-action:none;animation:fadein .2s ease}
 @keyframes fadein{from{opacity:0}}
@@ -721,81 +722,96 @@ return `<form class="add" id="tdf"><input id="td" placeholder="${tab==='later'?'
 <div class="seg s4"><button class="${tab==='today'?'on':''}" data-a="tdTab" data-id="today">Aujourd’hui${tdOpen.length?`<span class="cnt">${tdOpen.length}</span>`:''}</button><button class="${tab==='later'?'on':''}" data-a="tdTab" data-id="later">Plus tard</button><button class="${tab==='habits'?'on':''}" data-a="tdTab" data-id="habits">Habitudes</button><button class="${tab==='done'?'on':''}" data-a="tdTab" data-id="done">Faites</button></div>
 ${body}`;
 }
-// Générateur de paysages façon peinture chinoise (shan shui), en SVG pur.
-// Chaque section : palette + motif. Déterministe (graine).
+// Illustrations « papier découpé 3D » : couches ondulées avec ombres + objets en papier par section.
 const SCENES=(()=>{
+const W=1040,H=728;
+const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>{const A=hx(a),B=hx(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+const lt=(c,t)=>mix(c,'#ffffff',t),dk=(c,t)=>mix(c,'#000000',t);
 const rnd=s=>()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};
-const mix=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const A=p(a),B=p(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
-const W=1040,H=728,K=H/560;
-function ridge(r,base,amp,rough){let pts=[[0,base+(r()-.5)*amp],[W,base+(r()-.5)*amp]];
-for(let it=0;it<7;it++){const n=[];for(let i=0;i<pts.length-1;i++){const [x1,y1]=pts[i],[x2,y2]=pts[i+1];n.push(pts[i],[(x1+x2)/2,(y1+y2)/2+(r()-.5)*amp*Math.pow(rough,it)])}n.push(pts[pts.length-1]);pts=n}
-let d=`M-20 ${H+20}L-20 ${pts[0][1].toFixed(1)}`;for(let i=0;i<pts.length-1;i++){const [x,y]=pts[i],[x2,y2]=pts[i+1];d+=`Q${x.toFixed(1)} ${y.toFixed(1)} ${((x+x2)/2).toFixed(1)} ${((y+y2)/2).toFixed(1)}`}
-return d+`L${W+20} ${pts[pts.length-1][1].toFixed(1)}L${W+20} ${H+20}Z`}
-// pics pointus façon karst (Guilin)
-function peaks(r,base,n,hmin,hmax,x0,x1){let d='';for(let i=0;i<n;i++){const cx=x0+(x1-x0)*(i+.5)/n+(r()-.5)*60,h=hmin+r()*(hmax-hmin),w=h*(.45+r()*.25),top=base-h;
-const lean=(r()-.5)*w*.5;d+=`M${cx-w} ${base+40}C${cx-w*.9} ${base-h*.35} ${cx-w*.5+lean} ${top+h*.05} ${cx-w*.12+lean} ${top+2}C${cx+lean} ${top-10} ${cx+w*.2+lean} ${top-4} ${cx+w*.3+lean} ${top+10}C${cx+w*.55} ${top+h*.3} ${cx+w*.9} ${base-h*.3} ${cx+w} ${base+40}Z`}return d}
-const birds=(r,n,x,y,c)=>{let s='';for(let i=0;i<n;i++){const bx=x+r()*120,by=y+r()*50,k=5+r()*5;s+=`<path d="M${bx-k} ${by-k*.3}Q${bx-k*.4} ${by-k*.6} ${bx} ${by}Q${bx+k*.4} ${by-k*.6} ${bx+k} ${by-k*.35}" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round"/>`}return s};
-const pine=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="${c}"><path d="M0 0C6-30-8-60 4-95C10-110 2-125 8-140" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round"/><path d="M8-140c-30 2-52 10-60 18 22-4 45-6 62-4zM6-118c22-6 50-6 66 4-22 0-46 2-64 6zM2-95c-26 0-48 8-58 16 22-4 40-4 58-2zM4-72c20-6 44-4 58 4-20-2-40 0-56 4zM8-150c-14-6-34-4-44 4 16-2 30 0 44 4z" opacity=".95"/></g>`;
-// Motifs (encre, ~ 140 px de haut, origine en bas au centre)
-const M={
-house:c=>`<g fill="${c}"><path d="M-70-58Q-40-70 0-96Q40-70 70-58Q58-62 50-58L50 0L-50 0L-50-58Q-58-62-70-58Z"/><path d="M-84-52Q-50-60-40-62L40-62Q50-60 84-52Q60-50 0-50T-84-52Z" opacity=".9"/><rect x="-14" y="-34" width="28" height="34" fill="#fff" opacity=".22"/><path d="M-60 0h120v6h-120z"/></g>`,
-basket:c=>`<g fill="${c}"><path d="M-62-46h124l-12 46h-100z"/><path d="M-50-46Q0-120 50-46" fill="none" stroke="${c}" stroke-width="7"/><circle cx="-28" cy="-56" r="16"/><circle cx="4" cy="-62" r="18" opacity=".85"/><circle cx="32" cy="-54" r="14"/><path d="M4-80q8-16 22-18-6 14-22 18z"/><path d="M-50-30h100M-54-16h108" stroke="#fff" stroke-opacity=".25" stroke-width="3"/></g>`,
-bowl:c=>`<g fill="${c}"><path d="M-70-50h140Q66 0 0 2Q-66 0-70-50z"/><rect x="-26" y="0" width="52" height="8" rx="3"/><path d="M-30-62q-10-20 0-38t0-34M0-66q-10-22 0-42t0-34M30-62q-10-20 0-38t0-30" fill="none" stroke="${c}" stroke-width="3" opacity=".55" stroke-linecap="round"/><path d="M20-58L96-120M34-56L104-110" stroke="${c}" stroke-width="5" stroke-linecap="round"/></g>`,
-scroll:c=>`<g fill="${c}"><rect x="-60" y="-118" width="120" height="104" rx="4" opacity=".92"/><rect x="-72" y="-124" width="144" height="12" rx="6"/><rect x="-72" y="-20" width="144" height="12" rx="6"/><path d="M-36-96h72M-36-80h56M-36-64h66M-36-48h44" stroke="#fff" stroke-opacity=".35" stroke-width="4" stroke-linecap="round"/><path d="M70-6L118-112" stroke="${c}" stroke-width="6" stroke-linecap="round"/><path d="M116-108l10-24 4 26z"/></g>`,
-lanterns:c=>`<g fill="${c}"><path d="M-80-150Q0-130 80-150" fill="none" stroke="${c}" stroke-width="3"/>${[-50,0,50].map((x,i)=>`<g transform="translate(${x} ${-130+(i%2)*10})"><path d="M0 0v10" stroke="${c}" stroke-width="2"/><ellipse cx="0" cy="34" rx="20" ry="26"/><rect x="-10" y="8" width="20" height="5"/><rect x="-10" y="56" width="20" height="5"/><path d="M0 61v16" stroke="${c}" stroke-width="2"/></g>`).join('')}</g>`,
-teapot:c=>`<g fill="${c}"><ellipse cx="0" cy="-40" rx="52" ry="40"/><path d="M-50-50q-40-6-46-40 20 18 44 22z"/><path d="M48-60q34-10 30 20t-30 24" fill="none" stroke="${c}" stroke-width="8"/><rect x="-22" y="-86" width="44" height="10" rx="5"/><circle cx="0" cy="-92" r="7"/><path d="M84-14h40l-6 14h-28z"/><path d="M-120-14h40l-6 14h-28z"/></g>`,
-coins:c=>`<g fill="${c}">${[[-46,-30,30],[10,-44,36],[56,-22,26]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/><rect x="${x-r*.28}" y="${y-r*.28}" width="${r*.56}" height="${r*.56}" fill="#fff" opacity=".35"/>`).join('')}<path d="M-90 0h180" stroke="${c}" stroke-width="5"/></g>`,
-moongate:c=>`<g fill="${c}"><path d="M-90 0V-60A90 90 0 0 1 90-60V0H64V-60A64 64 0 0 0-64-60V0Z"/><path d="M-110 0h220v8h-220z"/></g>`,
-jars:c=>`<g fill="${c}"><path d="M-80 0q-24-40 0-70h-6v-10h40v10h-6q24 30 0 70z"/><path d="M-16 0q-30-56 0-96h-8v-12h52v12h-8q30 40 0 96z" opacity=".9"/><path d="M58 0q-20-34 0-58h-5v-8h34v8h-5q20 24 0 58z"/></g>`,
-broom:c=>`<g fill="${c}"><path d="M-10-150L10-40" stroke="${c}" stroke-width="7" stroke-linecap="round"/><path d="M-6-44h34l26 44h-92z"/><path d="M-30 0l10-40M-6 0l4-40M18 0l-2-40M40 0l-12-40" stroke="#fff" stroke-opacity=".3" stroke-width="2"/></g>`,
-village:c=>`<g fill="${c}">${[[-70,.8],[0,1],[66,.7]].map(([x,s])=>`<g transform="translate(${x} 0) scale(${s})"><path d="M-44-50Q-20-58 0-78Q20-58 44-50Q30-52 30-50V0H-30V-50Q-30-52-44-50Z"/><rect x="-8" y="-24" width="16" height="24" fill="#fff" opacity=".25"/></g>`).join('')}</g>`,
-crane:c=>`<g fill="${c}"><path d="M-10-80Q-60-130-130-120Q-70-112-40-86Q-90-96-120-70Q-60-80-20-62Z"/><path d="M-10-80Q40-100 60-130Q66-140 76-136Q66-128 66-116Q50-90 10-66Z"/><circle cx="72" cy="-138" r="5" fill="#c8402e"/><path d="M-20-62L-40-20M-6-64L-14-18" stroke="${c}" stroke-width="3" stroke-linecap="round"/><path d="M76-136l18 4-18 2z"/></g>`,
-pagoda:c=>`<g fill="${c}">${[0,1,2,3].map(i=>{const y=-i*34,w=64-i*10;return `<path d="M${-w-14} ${y-26}Q${-w} ${y-30} ${-w*.7} ${y-34}H${w*.7}Q${w} ${y-30} ${w+14} ${y-26}Q${w} ${y-24} 0 ${y-22}Q${-w} ${y-24} ${-w-14} ${y-26}Z"/><rect x="${-w*.6}" y="${y-24}" width="${w*1.2}" height="24"/>`}).join('')}<path d="M0-160v-24" stroke="${c}" stroke-width="4"/></g>`
+const S='filter="url(#sh)"',S2='filter="url(#sh2)"';
+// couche ondulée (bord découpé)
+function wave(r,base,amp,n){const ph=r()*6.28,ph2=r()*6.28,f1=(2+r()*2)*Math.PI/W,f2=(5+r()*4)*Math.PI/W;let d=`M-30 ${H+30}`;
+for(let x=-30;x<=W+30;x+=20){const y=base+amp*Math.sin(x*f1+ph)+amp*.35*Math.sin(x*f2+ph2);d+=`L${x} ${y.toFixed(1)}`}return d+`L${W+30} ${H+30}Z`}
+const cloud=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})" ${S}><path d="M-60 20a30 30 0 0 1 10-44a38 38 0 0 1 64-14a30 30 0 0 1 50 16a26 26 0 0 1 2 42z" fill="${c}"/></g>`;
+const sun=(x,y,c)=>`<g ${S}><circle cx="${x}" cy="${y}" r="74" fill="${lt(c,.55)}"/></g><g ${S}><circle cx="${x}" cy="${y}" r="54" fill="${lt(c,.25)}"/></g><g ${S}><circle cx="${x}" cy="${y}" r="36" fill="${c}"/></g>`;
+const leaf=(x,y,a,s,c)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${s})" ${S}><path d="M0 0C-22-30-18-70 0-96C18-70 22-30 0 0z" fill="${c}"/><path d="M0-6V-86" stroke="${dk(c,.2)}" stroke-width="3" fill="none"/></g>`;
+const tree=(x,y,s,c,t)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-6" y="-60" width="12" height="60" rx="5" fill="${t}" ${S}/><g ${S}><circle cx="0" cy="-92" r="44" fill="${c}"/></g><g ${S}><circle cx="-6" cy="-100" r="26" fill="${lt(c,.18)}"/></g></g>`;
+const house=(x,y,s,wall,roof,door)=>`<g transform="translate(${x} ${y}) scale(${s})"><g ${S}><rect x="-60" y="-90" width="120" height="90" fill="${wall}"/></g><g ${S}><path d="M-78-84L0-150L78-84z" fill="${roof}"/></g><g ${S}><rect x="-16" y="-50" width="32" height="50" rx="4" fill="${door}"/></g><g ${S}><rect x="26" y="-70" width="22" height="22" rx="3" fill="${lt(door,.6)}"/><rect x="-48" y="-70" width="22" height="22" rx="3" fill="${lt(door,.6)}"/></g></g>`;
+const sheet=(x,y,a,w,h,acc,lines=5)=>{let l='';for(let i=0;i<lines;i++)l+=`<rect x="${-w/2+22}" y="${-h+58+i*22}" width="${(w-44)*(i%3===2?.55:i===lines-1?.4:.85)}" height="9" rx="4.5" fill="#dfe3ea"/>`;
+return `<g transform="translate(${x} ${y}) rotate(${a})" ${S}><rect x="${-w/2}" y="${-h}" width="${w}" height="${h}" rx="10" fill="#fffdf8"/><rect x="${-w/2}" y="${-h}" width="${w}" height="34" rx="10" fill="${acc}"/><rect x="${-w/2}" y="${-h+20}" width="${w}" height="14" fill="${acc}"/>${l}<rect x="${w/2-80}" y="-34" width="58" height="16" rx="8" fill="${acc}"/></g>`};
+const coin=(x,y,c,n)=>{let s='';for(let i=0;i<n;i++)s+=`<g ${S}><ellipse cx="${x}" cy="${y-i*16}" rx="42" ry="14" fill="${dk(c,.12)}"/><ellipse cx="${x}" cy="${y-i*16-5}" rx="42" ry="14" fill="${c}"/></g>`;return s};
+const jar=(x,y,w,h,c,lid)=>`<g ${S}><rect x="${x-w/2}" y="${y-h}" width="${w}" height="${h}" rx="${w*.22}" fill="${c}"/><rect x="${x-w/2-4}" y="${y-h-16}" width="${w+8}" height="20" rx="6" fill="${lid}"/><rect x="${x-w/2+10}" y="${y-h*.62}" width="${w-20}" height="${h*.3}" rx="5" fill="#fffdf8" opacity=".85"/></g>`;
+const gear=(x,y,r,c)=>{let d='';const n=10;for(let i=0;i<n*2;i++){const a=i*Math.PI/n,rr=i%2?r:r*1.22,a2=a+Math.PI/n;d+=(i?'L':'M')+(x+rr*Math.cos(a)).toFixed(1)+' '+(y+rr*Math.sin(a)).toFixed(1)+'L'+(x+rr*Math.cos(a2-.12)).toFixed(1)+' '+(y+rr*Math.sin(a2-.12)).toFixed(1)}
+return `<g ${S}><path d="${d}Z" fill="${c}"/><circle cx="${x}" cy="${y}" r="${r*.38}" fill="${lt(c,.75)}"/></g>`};
+const person=(x,y,s,c,skin)=>`<g transform="translate(${x} ${y}) scale(${s})"><g ${S}><path d="M-46 0C-46-60-30-84 0-84S46-60 46 0z" fill="${c}"/></g><g ${S}><circle cx="0" cy="-112" r="30" fill="${skin}"/></g></g>`;
+const heart=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})" ${S}><path d="M0 30C-60-10-50-60-20-60C-6-60 0-48 0-40C0-48 6-60 20-60C50-60 60-10 0 30z" fill="${c}"/></g>`;
+const check=(x,y,s,c)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M-14 0L-4 10L16-12" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`;
+// Objets par section (côtés gauche/droit, le centre reste libre pour le titre)
+const O={
+accueil:p=>house(220,640,1.25,'#fffdf8',p.a[0],p.a[1])+tree(90,650,1.1,p.a[2],p.a[3])+tree(360,660,.85,lt(p.a[2],.15),p.a[3])+house(840,660,1,'#fffdf8',p.a[1],p.a[0])+tree(960,650,1,p.a[2],p.a[3])+sun(860,150,p.a[4])+cloud(170,170,1.1,'#fffdf8')+cloud(700,110,.8,'#fffdf8'),
+courses:p=>{let aw='';for(let i=0;i<14;i++)aw+=`<path d="M${i*80-10} 0h80v38a40 40 0 0 1-80 0z" fill="${i%2?'#fffdf8':p.a[0]}"/>`;
+return cloud(170,170,1,'#fffdf8')+cloud(720,120,.8,'#fffdf8')+
+`<g transform="translate(230 668)"><g ${S}><path d="M-34-176C-34-230 34-230 34-176" fill="none" stroke="${dk(p.a[1],.25)}" stroke-width="10"/></g>${leaf(-50,-150,-30,1,p.a[2])}${leaf(-20,-160,-8,1.1,lt(p.a[2],.15))}<g ${S}><rect x="40" y="-300" width="34" height="170" rx="17" transform="rotate(18 57 -215)" fill="#e8b46a"/></g><g ${S}><path d="M-6-160l40-80 22 10z" fill="${p.a[3]}"/></g><g ${S}><path d="M-96-170h192l-18 170h-156z" fill="${p.a[1]}"/></g><g ${S}><rect x="-40" y="-110" width="80" height="44" rx="10" fill="#fffdf8" opacity=".9"/></g></g>`+
+`<g ${S}><circle cx="800" cy="640" r="48" fill="${p.a[0]}"/></g>${leaf(806,596,24,.4,p.a[2])}<g ${S}><circle cx="890" cy="652" r="40" fill="${p.a[4]}"/></g><g ${S}><circle cx="846" cy="586" r="38" fill="${lt(p.a[4],.1)}"/></g><g ${S}><circle cx="960" cy="660" r="34" fill="${p.a[0]}"/></g>`},
+menu:p=>`<g transform="translate(230 600)"><g ${S}><ellipse cx="0" cy="0" rx="150" ry="96" fill="#fffdf8"/></g><g ${S}><ellipse cx="0" cy="-4" rx="104" ry="64" fill="${lt(p.a[0],.7)}"/></g>${leaf(-40,10,-70,.7,p.a[2])}${leaf(30,8,64,.65,lt(p.a[2],.2))}<g ${S}><circle cx="-10" cy="-20" r="26" fill="${p.a[1]}"/><circle cx="34" cy="-14" r="20" fill="${p.a[1]}"/></g></g>`+
+`<g transform="translate(850 650)"><g ${S}><path d="M-120-90h240a120 110 0 0 1-240 0z" fill="${p.a[0]}"/></g><g ${S}><rect x="-130" y="-104" width="260" height="22" rx="11" fill="${dk(p.a[0],.15)}"/></g>${[-50,0,50].map(x=>`<g ${S}><path d="M${x}-130c-24-30 24-50 0-80c-14-18 0-36 10-44" fill="none" stroke="#fffdf8" stroke-width="12" stroke-linecap="round"/></g>`).join('')}</g>`+cloud(800,120,.7,'#fffdf8'),
+papiers:p=>sheet(150,700,-10,190,250,p.a[0])+sheet(250,690,6,200,270,p.a[1])+sheet(190,680,-2,190,250,p.a[4])+
+`<g transform="translate(280 470) rotate(20)" ${S}><path d="M0 0v-70a16 16 0 0 1 32 0v84a26 26 0 0 1-52 0v-64" fill="none" stroke="${dk(p.a[3],.1)}" stroke-width="7" stroke-linecap="round"/></g>`+
+`<g transform="translate(850 640) rotate(-6)"><g ${S}><rect x="-130" y="-90" width="260" height="170" rx="12" fill="#fffdf8"/></g><g ${S}><path d="M-130-84L0 10L130-84" fill="${lt(p.a[0],.6)}"/></g><g ${S}><circle cx="0" cy="6" r="24" fill="${p.a[3]}"/></g></g>`+
+`<g transform="translate(700 690) rotate(-38)" ${S}><rect x="-12" y="-200" width="24" height="170" rx="6" fill="${p.a[1]}"/><path d="M-12-30h24l-12 34z" fill="#f2d8a8"/><rect x="-12" y="-200" width="24" height="26" rx="6" fill="${dk(p.a[1],.25)}"/></g>`+cloud(800,110,.7,'#fffdf8'),
+plus:p=>{let s='';const cs=p.a;[[110,560,-12],[220,600,8],[150,660,-4],[860,580,10],[950,640,-8],[820,670,4]].forEach(([x,y,a],i)=>s+=`<g transform="translate(${x} ${y}) rotate(${a})" ${S}><rect x="-60" y="-60" width="120" height="120" rx="26" fill="${cs[i%5]}"/><rect x="-24" y="-24" width="48" height="48" rx="12" fill="#fffdf8" opacity=".85"/></g>`);
+const r=rnd(5);for(let i=0;i<14;i++)s+=`<g ${S}><circle cx="${r()*W}" cy="${60+r()*260}" r="${6+r()*10}" fill="${cs[i%5]}"/></g>`;return s},
+recettes:p=>`<g transform="translate(240 660)"><g ${S}><rect x="-150" y="-170" width="300" height="170" rx="40" fill="${p.a[0]}"/></g><g ${S}><rect x="-186" y="-140" width="50" height="22" rx="11" fill="${dk(p.a[0],.2)}"/><rect x="136" y="-140" width="50" height="22" rx="11" fill="${dk(p.a[0],.2)}"/></g><g ${S}><path d="M-160-176h320a160 46 0 0 0-320 0z" fill="${dk(p.a[0],.12)}"/></g><g ${S}><rect x="-20" y="-240" width="40" height="26" rx="13" fill="${p.a[3]}"/></g>${[-70,70].map(x=>`<g ${S}><path d="M${x}-250c-22-30 22-50 0-80" fill="none" stroke="#fffdf8" stroke-width="12" stroke-linecap="round"/></g>`).join('')}</g>`+
+leaf(800,680,-30,1.3,p.a[2])+leaf(870,690,0,1.5,lt(p.a[2],.15))+leaf(940,680,32,1.2,p.a[2])+`<g transform="translate(700 690) rotate(-28)" ${S}><rect x="-10" y="-230" width="20" height="180" rx="10" fill="${p.a[3]}"/><ellipse cx="0" cy="-250" rx="36" ry="48" fill="${p.a[3]}"/></g>`+cloud(800,110,.7,'#fffdf8'),
+budget:p=>coin(140,680,p.a[0],5)+coin(240,690,p.a[0],8)+coin(330,690,p.a[0],3)+
+`<g transform="translate(860 680)">${[[-120,110],[-40,180],[40,250],[120,330]].map(([x,h],i)=>`<g ${S}><rect x="${x-30}" y="${-h}" width="60" height="${h}" rx="12" fill="${i===3?p.a[1]:lt(p.a[1],.4-i*.1)}"/></g>`).join('')}<g ${S}><path d="M-160-150L-40-250L30-200L150-380" fill="none" stroke="${p.a[3]}" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M110-384L156-390L150-344z" fill="${p.a[3]}"/></g></g>`+sun(140,140,p.a[0]),
+abonnements:p=>`<g transform="translate(230 650) rotate(-6)"><g ${S}><rect x="-130" y="-250" width="260" height="250" rx="22" fill="#fffdf8"/></g><g ${S}><rect x="-130" y="-250" width="260" height="62" rx="22" fill="${p.a[0]}"/></g>${[0,1,2,3].map(r=>[0,1,2,3,4].map(c=>`<rect x="${-100+c*44}" y="${-168+r*40}" width="28" height="24" rx="6" fill="${r===2&&c===2?p.a[1]:'#e3e7ee'}"/>`).join('')).join('')}<g ${S}><rect x="-80" y="-276" width="16" height="48" rx="8" fill="${dk(p.a[0],.3)}"/><rect x="64" y="-276" width="16" height="48" rx="8" fill="${dk(p.a[0],.3)}"/></g></g>`+
+`<g transform="translate(830 600)"><g ${S}><path d="M0 60a90 90 0 0 1-60-150" fill="none" stroke="${p.a[3]}" stroke-width="18" stroke-linecap="round"/></g><g ${S}><path d="M0-120a90 90 0 0 1 60 150" fill="none" stroke="${p.a[2]}" stroke-width="18" stroke-linecap="round"/></g><g ${S}><circle cx="0" cy="-30" r="44" fill="${p.a[4]}"/><rect x="-18" y="10" width="36" height="34" rx="8" fill="${dk(p.a[4],.25)}"/></g></g>`+cloud(800,110,.7,'#fffdf8'),
+stock:p=>`<g ${S}><rect x="40" y="600" width="400" height="22" rx="8" fill="${p.a[3]}"/></g>`+jar(100,600,70,110,p.a[0],dk(p.a[0],.3))+jar(190,600,80,150,p.a[1],dk(p.a[1],.3))+jar(290,600,66,96,p.a[4],dk(p.a[4],.3))+jar(380,600,70,130,p.a[2],dk(p.a[2],.3))+
+`<g ${S}><rect x="620" y="620" width="400" height="22" rx="8" fill="${p.a[3]}"/></g>`+[[700,140,110],[830,120,150],[940,100,90]].map(([x,w,h],i)=>`<g ${S}><rect x="${x-w/2}" y="${620-h}" width="${w}" height="${h}" rx="8" fill="${['#e8b46a','#d99e57','#efc684'][i]}"/></g><rect x="${x-14}" y="${620-h}" width="28" height="${h*.45}" fill="#fffdf8" opacity=".55"/>`).join('')+cloud(800,110,.7,'#fffdf8'),
+entretien:p=>gear(200,560,90,p.a[0])+gear(330,660,54,p.a[1])+`<g transform="translate(850 640) rotate(-35)" ${S}><path d="M-18 0h36v-220a56 56 0 1 1-36 0z" fill="${p.a[3]}"/><circle cx="0" cy="-262" r="22" fill="${lt(p.a[3],.9)}"/></g>`+gear(960,520,40,p.a[4])+leaf(700,690,-40,1,p.a[2])+cloud(800,110,.7,'#fffdf8'),
+foyer:p=>house(520,700,.0001,'#fff','#fff','#fff')+person(150,690,1.05,p.a[0],'#f2c9a0')+person(260,700,1.25,p.a[1],'#d9a27a')+person(360,700,.8,p.a[4],'#f2c9a0')+heart(270,380,1,p.a[3])+
+house(860,670,1.3,'#fffdf8',p.a[1],p.a[0])+heart(860,520,.45,p.a[3])+tree(990,660,.9,p.a[2],'#9a6b45')+cloud(800,110,.7,'#fffdf8'),
+todo:p=>`<g transform="translate(230 680) rotate(-5)"><g ${S}><rect x="-140" y="-330" width="280" height="330" rx="22" fill="${p.a[0]}"/></g><g ${S}><rect x="-118" y="-300" width="236" height="284" rx="12" fill="#fffdf8"/></g><g ${S}><rect x="-50" y="-350" width="100" height="44" rx="14" fill="${dk(p.a[0],.25)}"/></g>${[0,1,2].map(i=>`<rect x="-96" y="${-262+i*80}" width="40" height="40" rx="10" fill="${i<2?p.a[1]:'#e3e7ee'}"/>${i<2?check(-76,-242+i*80,1,'#fff'):''}<rect x="-40" y="${-252+i*80}" width="${130-i*20}" height="16" rx="8" fill="#dfe3ea"/>`).join('')}</g>`+
+`<g transform="translate(860 610)"><g ${S}><circle cx="0" cy="0" r="100" fill="${p.a[4]}"/></g><g ${S}><circle cx="0" cy="0" r="78" fill="#fffdf8"/></g><path d="M0 0V-52M0 0L36 22" stroke="${dk(p.a[4],.3)}" stroke-width="10" stroke-linecap="round"/><g ${S}><circle cx="-74" cy="-82" r="26" fill="${p.a[4]}"/><circle cx="74" cy="-82" r="26" fill="${p.a[4]}"/></g></g>`+cloud(800,110,.7,'#fffdf8'),
+auth:p=>house(220,650,1.3,'#fffdf8',p.a[0],p.a[1])+tree(90,650,1.1,p.a[2],p.a[3])+`<g transform="translate(850 600) rotate(-30)" ${S}><circle cx="0" cy="-120" r="56" fill="${p.a[4]}"/><circle cx="0" cy="-120" r="22" fill="${lt(p.a[4],.8)}"/><rect x="-14" y="-70" width="28" height="170" rx="10" fill="${p.a[4]}"/><rect x="14" y="40" width="34" height="18" rx="6" fill="${p.a[4]}"/><rect x="14" y="70" width="24" height="18" rx="6" fill="${p.a[4]}"/></g>`+sun(860,140,p.a[0])+cloud(800,120,.8,'#fffdf8')
 };
+// palettes : fond, couches (clair -> foncé), accents a[0..4], encre du titre
 const P={
-accueil:{sky:['#f6e7d8','#f2d2bf'],ink:'#2f4a4f',far:'#c9b8b0',sun:'#d4553f',motif:'house',seed:11,karst:0},
-courses:{sky:['#eaf1e3','#d4e6cf'],ink:'#2d4a37',far:'#b7c9b0',sun:'#c9503a',motif:'basket',seed:23,karst:1},
-menu:{sky:['#fbeed6','#f4d6a8'],ink:'#5a3a1c',far:'#dcc39f',sun:'#c8452f',motif:'bowl',seed:5,karst:0},
-papiers:{sky:['#e6ebf3','#cdd8ea'],ink:'#23324d',far:'#aebad0',sun:'#c23b2e',motif:'scroll',seed:41,karst:1},
-plus:{sky:['#eee7f3','#dccfea'],ink:'#3a2c4f',far:'#c3b5d3',sun:'#cf4a3c',motif:'lanterns',seed:7,karst:0},
-recettes:{sky:['#f7e4da','#ecc4b0'],ink:'#5b2f22',far:'#d8b0a0',sun:'#b8382a',motif:'teapot',seed:19,karst:0},
-budget:{sky:['#f7efd6','#ecdba4'],ink:'#4e3d14',far:'#d6c690',sun:'#c4402c',motif:'coins',seed:3,karst:1},
-abonnements:{sky:['#e2f0ee','#c6e2dd'],ink:'#1f4744',far:'#a8cbc5',sun:'#c74a37',motif:'moongate',seed:29,karst:0},
-stock:{sky:['#eef0e0','#dde2c0'],ink:'#3f4520',far:'#c3c9a0',sun:'#c5462f',motif:'jars',seed:13,karst:1},
-entretien:{sky:['#e7ebee','#cfd8de'],ink:'#2e3b45',far:'#b3bec7',sun:'#c4412f',motif:'broom',seed:31,karst:0},
-foyer:{sky:['#f6e6e9','#ecc9d0'],ink:'#4a2731',far:'#d4b1b9',sun:'#c73a3a',motif:'village',seed:17,karst:0},
-todo:{sky:['#e5f2ea','#c9e6d4'],ink:'#1f4a35',far:'#a9cfb8',sun:'#c8452f',motif:'crane',seed:37,karst:1},
-auth:{sky:['#f3e9dc','#e6cfb6'],ink:'#2f3a3f',far:'#c4b6a6',sun:'#c9402f',motif:'pagoda',seed:43,karst:1}};
-function svg(key){const p=P[key]||P.accueil,r=rnd(p.seed*7919),id='s'+key;
-const L=5;let layers='';
-const side=r()<.5,sunX=side?150+r()*140:W-290+r()*140,sunY=(95+r()*45)*K,sunR=40+r()*12;
-for(let i=0;i<L;i++){const t=i/(L-1),col=mix(p.far,p.ink,Math.pow(t,1.15));
-layers+=`<linearGradient id="${id}g${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity="${.55+t*.45}"/><stop offset=".55" stop-color="${col}" stop-opacity="${.35+t*.5}"/><stop offset="1" stop-color="${p.sky[0]}" stop-opacity="${t>.7?.9:0}"/></linearGradient>`;
-}
-let body='';
-for(let i=0;i<L;i++){const t=i/(L-1),base=(250+i*58)*K,amp=(140-i*18)*1.1;const rr=rnd(p.seed*31+i*97);
-const d=(p.karst&&i<3)?peaks(rr,base+10,Math.round((4+i)*W/800),90+(2-i)*30,170+(2-i)*40,-40,W+40)+ridge(rr,base+40,40,.55):ridge(rr,base,amp,.58);
-body+=`<path d="${d}" fill="url(#${id}g${i})" filter="url(#${id}b)"/>`;
-if(i<L-1)body+=`<rect x="-20" y="${base+30}" width="${W+40}" height="${70*K}" fill="url(#${id}m)" opacity="${.75-t*.3}"/>`;
-if(i===1)body+=birds(rr,5,side?sunX+60:sunX-180,sunY+10,mix(p.ink,p.far,.3));}
-const motif=M[p.motif](p.ink),mx=side?W-200:200;
-body+=`<g transform="translate(${mx} ${H-165}) scale(1.05)" filter="url(#${id}b)">${motif}</g>`;
-body+=side?pine(70,H-150,1,p.ink):`<g transform="translate(${W} 0) scale(-1 1)">${pine(70,H-150,1,p.ink)}</g>`;
+accueil:{bg:['#fde9dc','#f9cdb6'],L:['#f6b89a','#ee9a78','#e07b5a','#c9603f','#a8462b'],a:['#e2574c','#3d6cb9','#4fa36b','#8a5a3b','#f2a93b'],ink:'#5b2316'},
+courses:{bg:['#eaf6e4','#cfeac2'],L:['#b9df9f','#98cf7c','#77ba5c','#5aa043','#41822f'],a:['#e2574c','#c88a4e','#3f9a52','#f08a24','#f2b134'],ink:'#1f4a1a'},
+menu:{bg:['#fff1db','#ffdcaa'],L:['#ffc98a','#fbb26a','#f2974b','#e07a33','#c45f23'],a:['#ffffff','#e2574c','#4fa36b','#7a5236','#f2b134'],ink:'#5a2d0c'},
+papiers:{bg:['#e7efff','#c9d9ff'],L:['#aec5fb','#8eaef5','#6e93ea','#5279d8','#3b60bf'],a:['#4a7bd9','#e2574c','#f2b134','#2d3e66','#44b089'],ink:'#14254f'},
+plus:{bg:['#f1eafe','#dccdfb'],L:['#c7b2f7','#b096ef','#9679e3','#7d5fd2','#6247b8'],a:['#7d5fd2','#e2574c','#f2b134','#44b089','#4a7bd9'],ink:'#2d1a63'},
+recettes:{bg:['#ffe9df','#ffccb8'],L:['#ffb397','#fa9876','#ef7c58','#dc6140','#bf4a2d'],a:['#e2574c','#f2b134','#4fa36b','#8a5a3b','#fff'],ink:'#5c1d0e'},
+budget:{bg:['#fff6d9','#ffe7a3'],L:['#ffd977','#f9c855','#eeb33b','#d99a28','#bb7f1a'],a:['#f2b134','#3f9a52','#e2574c','#2f7a45','#fff'],ink:'#4f3407'},
+abonnements:{bg:['#e2f7f4','#bfece5'],L:['#9be0d6','#78cfc3','#57baad','#3ea195','#2b857a'],a:['#e2574c','#3f9a52','#4a7bd9','#2b857a','#f2b134'],ink:'#0f3f39'},
+stock:{bg:['#f3f4e1','#e3e7bf'],L:['#d3d99d','#bfc87e','#a7b262','#8e994a','#737e35'],a:['#e2574c','#f2b134','#4fa36b','#8a5a3b','#4a7bd9'],ink:'#353b10'},
+entretien:{bg:['#e9eef3','#cfdae4'],L:['#b6c6d5','#9bb0c3','#7f97ae','#667f97','#4f677e'],a:['#4a7bd9','#f2b134','#4fa36b','#e2574c','#44b089'],ink:'#1d2d3d'},
+foyer:{bg:['#ffe9ef','#ffcad8'],L:['#ffafc4','#f991ad','#ec7396','#d9587d','#bd4065'],a:['#4a7bd9','#f2b134','#4fa36b','#e2574c','#7d5fd2'],ink:'#5a1630'},
+todo:{bg:['#e3f7ec','#c1ecd3'],L:['#9ddfb8','#79cf9c','#58bb81','#3fa168','#2c8552'],a:['#3f9a52','#44b089','#4a7bd9','#2c8552','#e2574c'],ink:'#0f3f24'},
+auth:{bg:['#fde9dc','#f9cdb6'],L:['#f6b89a','#ee9a78','#e07b5a','#c9603f','#a8462b'],a:['#e2574c','#3d6cb9','#4fa36b','#8a5a3b','#f2b134'],ink:'#5b2316'}};
+Object.values(P).forEach(p=>{p.sky=p.bg;p.sun=p.a[0]});
+function svg(key){const p=P[key]||P.accueil,o=(O[key]||O.accueil)(P[key]||P.accueil),r=rnd(key.length*7919+key.charCodeAt(0));
+let layers='';const bases=[430,500,560,615,670],amps=[34,30,26,20,16];
+for(let i=0;i<5;i++){layers+=`<g ${i>2?S2:S}><path d="${wave(r,bases[i],amps[i])}" fill="url(#g${i})"/></g>`;}
+const grads=p.L.map((c,i)=>`<linearGradient id="g${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${lt(c,.18)}"/><stop offset=".35" stop-color="${c}"/><stop offset="1" stop-color="${dk(c,.08)}"/></linearGradient>`).join('');
+// les couches du fond passent derrière les objets, les 2 dernières devant les pieds des objets ? non : objets posés sur la couche 3
+const back=layers.split('</g>').filter(Boolean).map(x=>x+'</g>');
 return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><defs>
-<linearGradient id="${id}sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.sky[0]}"/><stop offset="1" stop-color="${p.sky[1]}"/></linearGradient>
-<linearGradient id="${id}m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.sky[0]}" stop-opacity="0"/><stop offset=".5" stop-color="${p.sky[0]}" stop-opacity=".85"/><stop offset="1" stop-color="${p.sky[0]}" stop-opacity="0"/></linearGradient>
-<radialGradient id="${id}sun"><stop offset="0" stop-color="${p.sun}" stop-opacity=".95"/><stop offset=".7" stop-color="${p.sun}" stop-opacity=".85"/><stop offset="1" stop-color="${p.sun}" stop-opacity="0"/></radialGradient>
-${layers}
-<filter id="${id}b" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="${p.seed}"/><feDisplacementMap in="SourceGraphic" scale="7"/></filter>
-<filter id="${id}p"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .3  0 0 0 0 .25  0 0 0 .09 0"/></filter>
-</defs><rect width="${W}" height="${H}" fill="url(#${id}sk)"/><circle cx="${sunX}" cy="${sunY}" r="${sunR}" fill="url(#${id}sun)"/>${body}<rect width="${W}" height="${H}" filter="url(#${id}p)"/></svg>`}
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.bg[0]}"/><stop offset="1" stop-color="${p.bg[1]}"/></linearGradient>${grads}
+<filter id="sh" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="7" stdDeviation="8" flood-color="#2a1a10" flood-opacity=".22"/></filter>
+<filter id="sh2" x="-10%" y="-30%" width="120%" height="170%"><feDropShadow dx="0" dy="-6" stdDeviation="9" flood-color="#2a1a10" flood-opacity=".25"/></filter>
+<clipPath id="cl"><rect x="-100" y="-100" width="620" height="1000"/></clipPath><clipPath id="cr"><rect x="520" y="-100" width="700" height="1000"/></clipPath><filter id="gr"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 .3  0 0 0 0 .25  0 0 0 0 .2  0 0 0 .07 0"/></filter>
+</defs><rect width="${W}" height="${H}" fill="url(#bg)"/>${back.join('')}<g transform="translate(0 -92)"><g transform="translate(30 700) scale(.72) translate(-30 -700)" clip-path="url(#cl)">${o}</g><g transform="translate(1010 700) scale(.72) translate(-1010 -700)" clip-path="url(#cr)">${o}</g></g><rect width="${W}" height="${H}" filter="url(#gr)"/></svg>`}
 return {svg,keys:Object.keys(P),P};
 })();
 const SEAL={accueil:'家',courses:'市',menu:'食',papiers:'文',plus:'多',recettes:'茶',budget:'钱',abonnements:'月',stock:'仓',entretien:'修',foyer:'和',todo:'鹤',auth:'安'};
 const heroCache={};const heroUrl=k=>heroCache[k]||(heroCache[k]=`url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(SCENES.svg(k))}")`);
 let curPh='';
-function setHero(k,sub){const t=$('#top');t.classList.toggle('sub',!!sub);if(curPh!==k){curPh=k;const p=SCENES.P[k]||SCENES.P.accueil;t.style.setProperty('--img',heroUrl(k));t.style.setProperty('--hink',p.ink);t.style.setProperty('--hsun',p.sun);t.style.setProperty('--hbg',p.sky[1])}}
-const sealH=k=>SEAL[k]?`<i class="seal" aria-hidden="true">${SEAL[k]}</i>`:'';
+function setHero(k,sub){const t=$('#top');t.classList.toggle('sub',!!sub);if(curPh!==k){curPh=k;const p=SCENES.P[k]||SCENES.P.accueil;t.style.setProperty('--img',heroUrl(k));t.style.setProperty('--hink',p.ink);t.style.setProperty('--hsun',p.sun);t.style.setProperty('--hbg',p.bg[1])}}
+const sealH=()=>'';
 const applyTheme=t=>{if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme};
 applyTheme(store.get('maison-theme'));
 const RENDER={todo:vTodo,accueil:vAccueil,courses:vCourses,menu:vMenu,papiers:vPapiers,plus:vPlus,recettes:vRecettes,budget:vBudget,abonnements:vAbos,stock:vStock,entretien:vEntretien,foyer:vFoyer};
@@ -808,7 +824,7 @@ document.body.classList.toggle('noapp',!inApp);
 if(!inApp){
 const T={config:['Ma Maison','Configuration'],boot:['Ma Maison','Chargement…'],loading:['Ma Maison','Chargement de ton foyer…'],auth:['Ma Maison','Courses, menus, papiers et budget, ensemble.'],recovery:['Ma Maison','Choisis un nouveau mot de passe'],household:[meMeta.name?`Bienvenue ${meMeta.name}`:'Bienvenue','Rejoins ou crée ton foyer']}[phase];
 setHero('auth',false);
-$('#top').innerHTML=`<div class="row1"></div><h1><span>${esc(T[0])}</span>${sealH('auth')}</h1><p>${esc(T[1])}</p>`;
+$('#top').innerHTML=`<div class="row1"></div><div class="tag"><h1><span>${esc(T[0])}</span></h1><p>${esc(T[1])}</p></div>`;
 $('#main').innerHTML={config:vConfig,auth:vAuth,recovery:vRecovery,household:vHousehold}[phase]?.()||'<div class="card empty">Chargement…</div>';
 $('#tabs').innerHTML='';$('#fab').hidden=true;return;
 }
@@ -816,7 +832,7 @@ const v=view(),[title,,isSub]=VIEWS[v];
 const a=document.activeElement,aid=a&&a.id,pos=a&&a.selectionStart;
 setHero(v,isSub);
 $('#top').innerHTML=`<div class="row1">${isSub?`<button class="back" data-a="go" data-id="plus" aria-label="Retour">${ic('back')}</button>`:''}<span class="sync"><i class="dot ${live?'on':''}"></i>${esc(house().name||'')}</span></div>
-<h1><span>${v==='accueil'?esc((n=>n?'Bonjour '+n:'Bonjour')((members.find(m=>m.user_id===me)||{}).display_name||meMeta.name||'')):esc(title)}</span>${sealH(v)}</h1><p>${v==='accueil'?esc(cap(new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))):esc(SUB[v]())}</p>`;
+<div class="tag"><h1><span>${v==='accueil'?esc((n=>n?'Bonjour '+n:'Bonjour')((members.find(m=>m.user_id===me)||{}).display_name||meMeta.name||'')):esc(title)}</span></h1><p>${v==='accueil'?esc(cap(new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))):esc(SUB[v]())}</p></div>`;
 $('#main').innerHTML=RENDER[v]();
 const tabs=['accueil','courses','menu','papiers','plus'],cur=isSub?'plus':v;
 const left=S.items.filter(i=>!i.done).length,late=S.papers.filter(p=>!p.done&&p.due&&diff(today(),p.due)<=0).length;
