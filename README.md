@@ -46,6 +46,8 @@ doit donner le même résultat que `md5sum app/index.html`.
 - Recettes › Découvrir : TheMealDB (API gratuite, clé de test « 1 »), chargée à la demande ; `ING_FR`/`MEAS` traduisent ingrédients et mesures ; recettes ajoutées gardent `img` et `src: mdb:<id>`.
 - Recettes › Découvrir › En français : jeu de données METRO France (data.gouv.fr, Licence Ouverte), chargé à la demande, filtré sans porc ni alcool (`metOk`), quantités recalculées (`scaleQ`).
 - Import par lien : fonction Supabase `import-recipe` (supabase/functions/import-recipe) qui lit le JSON-LD schema.org/Recipe ; réservée aux utilisateurs connectés.
+- Agenda : `agenda(jour)` réunit tâches, papiers à payer (rappel `remind`, 3 jours avant par défaut, `0` = jamais) et abonnements (si `remind` choisi ; `tickSub` note `doneFor` = échéance du mois). Accueil : 7 jours qu'on fait glisser (`.pager`). Tâches : `remind` = jours avant la date où elle apparaît aujourd'hui.
+- `form()` : champ `{type:'more',label,fields}` = options repliées (`<details class="moreopt">`).
 - `sw(col,id,html)` = ligne qu'on peut glisser vers la gauche pour la supprimer.
 - Photos des papiers : bucket Storage privé `papers`, chemin `<id foyer>/<id>.jpg`, images réduites à 1600 px (JPEG ~70 %) avant envoi ; liste des chemins dans `data.photos`.
 
