@@ -351,6 +351,8 @@ begin
   if me is null then raise exception 'Connexion requise'; end if;
   select m.display_name into who from public.members m where m.user_id=me order by m.joined_at desc limit 1;
   if not found then raise exception 'Rejoins un foyer pour partager'; end if;
+  if exists(select 1 from public.shared_recipes where user_id=me and lower(btrim(name))=lower(btrim(p->>'name'))) then
+    raise exception 'Tu as déjà partagé une recette avec ce nom'; end if;
   if (select count(*) from public.shared_recipes where user_id=me and created_at>now()-interval '1 day')>=10 then
     raise exception 'Limite atteinte : 10 recettes partagées par jour'; end if;
   select coalesce(array_agg(left(btrim(x),200)) filter (where btrim(x)<>''),'{}') into ings from jsonb_array_elements_text(coalesce(p->'ingredients','[]')) x;
