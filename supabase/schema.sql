@@ -278,3 +278,173 @@ end $$;
 revoke execute on function private.new_access_code(), private.is_admin() from public, anon, authenticated;
 revoke execute on function public.create_household(text,text,text), public.get_access_code(), public.regenerate_access_code() from public, anon;
 grant execute on function public.create_household(text,text,text), public.get_access_code(), public.regenerate_access_code() to authenticated;
+
+-- ═════════ Recettes partagées entre foyers (onglet « Partage ») ═════════
+create table if not exists private.bad_words(w text primary key);
+insert into private.bad_words(w) values
+('putain'),('pute'),('putes'),('salope'),('salopes'),('salaud'),('salauds'),('connard'),('connards'),('connasse'),('conne'),('connes'),
+('encule'),('encules'),('enculer'),('enculee'),('nique'),('niquer'),('niquez'),('ntm'),('fdp'),('tg'),('ftg'),('pd'),('pede'),('pedes'),('tapette'),('gouine'),
+('bougnoule'),('negro'),('negre'),('negres'),('bamboula'),('youpin'),('bicot'),('raton'),('merde'),('merdes'),('merdique'),('chier'),('bite'),('bites'),
+('couille'),('couilles'),('branleur'),('branlette'),('petasse'),('pouffiasse'),('bordel'),('batard'),('batards'),('enfoire'),('enfoires'),
+('abruti'),('abrutis'),('debile'),('cretin'),('nazi'),('nazis'),('hitler'),('porno'),('sexe'),('penis'),('vagin'),('suce'),('sucer'),('viol'),('violer'),
+('fuck'),('fucking'),('fucker'),('shit'),('bitch'),('cunt'),('dick'),('pussy'),('asshole'),('nigger'),('nigga'),('faggot'),('whore'),('slut'),('porn'),('rape')
+on conflict do nothing;
+
+-- Texte acceptable ? (minuscules, sans accents, chiffres « leet » remplacés, lettres répétées réduites, pas de liens)
+create or replace function private.is_clean(t text) returns boolean language plpgsql stable security definer set search_path='' as $$
+declare s text; rx text;
+begin
+  if t is null or t='' then return true; end if;
+  s:=translate(lower(t),'àâäáãåçéèêëíìîïñóòôöõúùûüýÿœæ013457@$','aaaaaaceeeeiiiinooooouuuuyyoaoieastas');
+  s:=regexp_replace(s,'(.)\1{2,}','\1','g');
+  if s ~ '(https?:|www\.|\.(com|fr|net|org|io|be|ru|xyz)(\W|$))' then return false; end if;
+  select '\m('||string_agg(w,'|')||')\M' into rx from private.bad_words;
+  return not (s ~ rx);
+end $$;
+
+create table if not exists public.shared_recipes(
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users on delete cascade,
+  author text not null default '',
+  name text not null check (char_length(name) between 2 and 80),
+  tag text not null default '' check (char_length(tag)<=30),
+  time int check (time between 0 and 1440),
+  serv int check (serv between 1 and 50),
+  ingredients text[] not null default '{}' check (cardinality(ingredients) between 1 and 60),
+  steps text not null default '' check (char_length(steps)<=6000),
+  photo text check (photo is null or photo ~ '^[0-9a-f-]{36}/[0-9a-f-]{36}\.jpg$'),
+  likes int not null default 0,
+  reports int not null default 0,
+  hidden boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create index if not exists shared_recipes_new on public.shared_recipes(created_at desc);
+create index if not exists shared_recipes_user on public.shared_recipes(user_id);
+alter table public.shared_recipes enable row level security;
+revoke all on public.shared_recipes from anon, authenticated;
+grant select on public.shared_recipes to authenticated;
+drop policy if exists "partage lecture" on public.shared_recipes;
+create policy "partage lecture" on public.shared_recipes for select to authenticated
+  using (not hidden or user_id=(select auth.uid()) or (select private.is_admin()));
+
+create table if not exists public.shared_likes(
+  recipe_id uuid not null references public.shared_recipes on delete cascade,
+  user_id uuid not null references auth.users on delete cascade,
+  primary key(recipe_id,user_id));
+create index if not exists shared_likes_user on public.shared_likes(user_id);
+alter table public.shared_likes enable row level security;
+revoke all on public.shared_likes from anon, authenticated;
+grant select on public.shared_likes to authenticated;
+drop policy if exists "mes j'aime" on public.shared_likes;
+create policy "mes j'aime" on public.shared_likes for select to authenticated using (user_id=(select auth.uid()));
+
+create table if not exists private.shared_reports(
+  recipe_id uuid not null references public.shared_recipes on delete cascade,
+  user_id uuid not null references auth.users on delete cascade,
+  at timestamptz not null default now(),
+  primary key(recipe_id,user_id));
+
+-- Partager une recette
+create or replace function public.share_recipe(p jsonb) returns uuid language plpgsql security definer set search_path='' as $$
+declare me uuid:=auth.uid(); who text; ings text[]; nid uuid; ph text:=nullif(p->>'photo','');
+begin
+  if me is null then raise exception 'Connexion requise'; end if;
+  select m.display_name into who from public.members m where m.user_id=me order by m.joined_at desc limit 1;
+  if not found then raise exception 'Rejoins un foyer pour partager'; end if;
+  if (select count(*) from public.shared_recipes where user_id=me and created_at>now()-interval '1 day')>=10 then
+    raise exception 'Limite atteinte : 10 recettes partagées par jour'; end if;
+  select coalesce(array_agg(left(btrim(x),200)) filter (where btrim(x)<>''),'{}') into ings from jsonb_array_elements_text(coalesce(p->'ingredients','[]')) x;
+  if not (private.is_clean(p->>'name') and private.is_clean(p->>'tag') and private.is_clean(p->>'steps') and private.is_clean(array_to_string(ings,' | '))) then
+    raise exception 'Texte refusé : mot inapproprié ou lien'; end if;
+  if ph is not null and (split_part(ph,'/',1)<>me::text or not exists(select 1 from storage.objects o where o.bucket_id='shared' and o.name=ph)) then
+    raise exception 'Photo introuvable'; end if;
+  insert into public.shared_recipes(user_id,author,name,tag,time,serv,ingredients,steps,photo)
+  values(me,left(coalesce(who,''),30),btrim(p->>'name'),left(btrim(coalesce(p->>'tag','')),30),
+    nullif(p->>'time','')::numeric::int,nullif(p->>'serv','')::numeric::int,ings,left(coalesce(p->>'steps',''),6000),ph)
+  returning id into nid;
+  return nid;
+end $$;
+
+-- J'aime / je n'aime plus
+create or replace function public.toggle_like(p_id uuid) returns json language plpgsql security definer set search_path='' as $$
+declare me uuid:=auth.uid(); n int; liked boolean;
+begin
+  if me is null or not exists(select 1 from public.shared_recipes where id=p_id and not hidden) then raise exception 'Recette introuvable'; end if;
+  delete from public.shared_likes where recipe_id=p_id and user_id=me;
+  liked:=not found;
+  if liked then insert into public.shared_likes values(p_id,me); end if;
+  update public.shared_recipes set likes=(select count(*) from public.shared_likes where recipe_id=p_id) where id=p_id returning likes into n;
+  return json_build_object('liked',liked,'likes',n);
+end $$;
+
+-- Signaler : masquée dès 3 signalements (tout de suite si c'est l'administrateur)
+create or replace function public.report_recipe(p_id uuid) returns void language plpgsql security definer set search_path='' as $$
+declare me uuid:=auth.uid(); n int;
+begin
+  if me is null or not exists(select 1 from public.members where user_id=me) then raise exception 'Connexion requise'; end if;
+  if exists(select 1 from public.shared_recipes where id=p_id and user_id=me) then raise exception 'C’est ta recette'; end if;
+  insert into private.shared_reports(recipe_id,user_id) select p_id,me where exists(select 1 from public.shared_recipes where id=p_id) on conflict do nothing;
+  select count(*) into n from private.shared_reports where recipe_id=p_id;
+  update public.shared_recipes set reports=n, hidden=hidden or n>=3 or private.is_admin() where id=p_id;
+end $$;
+
+-- Supprimer (l'auteur ou l'administrateur) ; renvoie le chemin de la photo
+create or replace function public.delete_shared(p_id uuid) returns text language plpgsql security definer set search_path='' as $$
+declare ph text;
+begin
+  delete from public.shared_recipes where id=p_id and (user_id=auth.uid() or private.is_admin()) returning photo into ph;
+  if not found then raise exception 'Suppression impossible'; end if;
+  return ph;
+end $$;
+
+-- Remettre en ligne une recette signalée (administrateur)
+create or replace function public.restore_shared(p_id uuid) returns void language plpgsql security definer set search_path='' as $$
+begin
+  if not private.is_admin() then raise exception 'Réservé à l’administrateur'; end if;
+  delete from private.shared_reports where recipe_id=p_id;
+  update public.shared_recipes set hidden=false, reports=0 where id=p_id;
+end $$;
+
+-- Suis-je administrateur ? (pour afficher les outils de modération)
+create or replace function public.am_admin() returns boolean language sql stable security definer set search_path='' as $$ select private.is_admin() $$;
+
+revoke all on function public.share_recipe(jsonb), public.toggle_like(uuid), public.report_recipe(uuid), public.delete_shared(uuid), public.restore_shared(uuid), public.am_admin() from public, anon;
+grant execute on function public.share_recipe(jsonb), public.toggle_like(uuid), public.report_recipe(uuid), public.delete_shared(uuid), public.restore_shared(uuid), public.am_admin() to authenticated;
+revoke all on function private.is_clean(text) from public, anon, authenticated;
+
+-- Photos : bucket privé « shared », dossier = id de l'utilisateur, JPEG 1 Mo max, 60 photos max par personne
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types) values('shared','shared',false,1048576,array['image/jpeg'])
+on conflict (id) do update set public=false,file_size_limit=1048576,allowed_mime_types=array['image/jpeg'];
+
+create or replace function private.shared_photo_visible(p text) returns boolean language sql stable security definer set search_path='' as $$
+  select exists(select 1 from public.shared_recipes r where r.photo=p and (not r.hidden or r.user_id=auth.uid() or private.is_admin()))
+$$;
+create or replace function private.shared_upload_ok(p text) returns boolean language sql stable security definer set search_path='' as $$
+  select auth.uid() is not null and split_part(p,'/',1)=auth.uid()::text
+    and exists(select 1 from public.members where user_id=auth.uid())
+    and (select count(*) from storage.objects o where o.bucket_id='shared' and o.name like auth.uid()::text||'/%')<60
+$$;
+grant execute on function private.shared_photo_visible(text), private.shared_upload_ok(text) to authenticated;
+
+drop policy if exists "partage photo lecture" on storage.objects;
+drop policy if exists "partage photo ajout" on storage.objects;
+drop policy if exists "partage photo suppression" on storage.objects;
+create policy "partage photo lecture" on storage.objects for select to authenticated
+  using (bucket_id='shared' and (split_part(name,'/',1)=(select auth.uid())::text or private.shared_photo_visible(name)));
+create policy "partage photo ajout" on storage.objects for insert to authenticated
+  with check (bucket_id='shared' and private.shared_upload_ok(name));
+create policy "partage photo suppression" on storage.objects for delete to authenticated
+  using (bucket_id='shared' and (split_part(name,'/',1)=(select auth.uid())::text or (select private.is_admin())));
+revoke all on function private.shared_photo_visible(text), private.shared_upload_ok(text) from public, anon;
+grant execute on function private.is_admin() to authenticated;
+
+-- ═════════ Photos d'illustration des recettes METRO (Wikimedia Commons, choisies à l'avance) ═════════
+create table if not exists public.metro_img(
+  id text primary key,
+  u text not null check (u ~ '^https://[a-z.]+\.wikimedia\.org/'),
+  by text not null default '' check (char_length(by)<=80));
+alter table public.metro_img enable row level security;
+revoke all on public.metro_img from anon, authenticated;
+grant select on public.metro_img to authenticated;
+drop policy if exists "photos recettes lecture" on public.metro_img;
+create policy "photos recettes lecture" on public.metro_img for select to authenticated using (true);

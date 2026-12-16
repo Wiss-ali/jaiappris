@@ -45,6 +45,8 @@ doit donner le même résultat que `md5sum app/index.html`.
 - Scanner : `openScanner` (caméra + cadre A4/Carte/Ticket, filtre document) et `pdfFromJpegs` (PDF fait maison) ; PDF rangés dans `data.photos` (.pdf).
 - Recettes › Découvrir : TheMealDB (API gratuite, clé de test « 1 »), chargée à la demande ; `ING_FR`/`MEAS` traduisent ingrédients et mesures ; recettes ajoutées gardent `img` et `src: mdb:<id>`.
 - Recettes › Découvrir › En français : jeu de données METRO France (data.gouv.fr, Licence Ouverte), chargé à la demande, filtré sans porc ni alcool (`metOk`), quantités recalculées (`scaleQ`).
+- Recettes › Découvrir › France : photos d'illustration Wikimedia Commons choisies à l'avance (table `metro_img`, id METRO → miniature + auteur), sinon carte emoji.
+- Recettes › Découvrir › Partage : recettes publiées par les foyers (table `shared_recipes`, j'aime dans `shared_likes`). Tout passe par des fonctions serveur : `share_recipe`, `toggle_like`, `report_recipe`, `delete_shared`, `restore_shared` (admin), `am_admin`. Photos dans le bucket privé `shared` (`<id utilisateur>/<uuid>.jpg`, JPEG 1 Mo max, réduites à 1200 px dans le navigateur, ce qui efface les données GPS).
 - Import par lien : fonction Supabase `import-recipe` (supabase/functions/import-recipe) qui lit le JSON-LD schema.org/Recipe ; réservée aux utilisateurs connectés.
 - Agenda : `agenda(jour)` réunit tâches, papiers à payer (rappel `remind`, 3 jours avant par défaut, `0` = jamais) et abonnements (si `remind` choisi ; `tickSub` note `doneFor` = échéance du mois). Accueil : 7 jours qu'on fait glisser (`.pager`). Tâches : `remind` = jours avant la date où elle apparaît aujourd'hui.
 - `form()` : champ `{type:'more',label,fields}` = options repliées (`<details class="moreopt">`).
@@ -61,6 +63,7 @@ doit donner le même résultat que `md5sum app/index.html`.
 - **Nouveaux foyers** : créer un foyer demande le code d'accès de l'administrateur (affiché dans « Mon foyer » pour lui seul, modifiable) ; rejoindre un foyer existant ne demande que son code d'invitation.
 - **Fichiers** : bucket privé `papers`, accès limité aux membres du foyer, 8 Mo max, images/PDF seulement.
 - **App** : politique CSP (scripts et serveurs autorisés listés), bibliothèque Supabase figée en 2.119.0 avec empreinte SRI, liens externes filtrés (http/https), mots de passe de 8 caractères minimum.
+- **Partage** : réservé aux membres d'un foyer ; mots interdits et liens refusés côté serveur (`private.is_clean`, liste modifiable dans `private.bad_words`) ; 10 partages par jour et 60 photos par personne ; recette masquée après 3 signalements (tout de suite si l'administrateur signale) ; l'administrateur peut supprimer ou remettre en ligne ; photo d'une recette masquée inaccessible.
 - **Relais `import-recipe`** : réservé aux utilisateurs connectés, refuse les adresses internes (y compris après redirection), 12 s et 4 Mo maximum.
 - **À régler dans le tableau de bord Supabase** (Authentication) : longueur minimale du mot de passe à 8, protection contre les mots de passe divulgués (si disponible sur l'offre).
 

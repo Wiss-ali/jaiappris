@@ -328,6 +328,20 @@ main.enter .tiles>*:nth-child(2){animation-delay:.05s}main.enter .tiles>*:nth-ch
 .dcard img,.dcard.sk i{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:var(--soft)}
 .dcard b{font-size:14px;font-weight:700;line-height:1.25;padding:10px 12px 2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .dcard span{font-size:12px;color:var(--mute);padding:0 12px 12px}
+.shc{position:relative}.shc span{display:flex;align-items:center;gap:6px}.shc .lk{margin-left:auto;font-style:normal;display:inline-flex;align-items:center;gap:3px;font-weight:700}.shc .lk.on{color:#e5484d}.shc .lk.on svg{fill:currentColor}
+.shc .hid{position:absolute;top:8px;left:8px;font-style:normal;font-size:11px;font-weight:800;background:rgb(0 0 0/.6);color:#fff;padding:3px 8px;border-radius:99px;backdrop-filter:blur(8px)}
+.shnew{margin-bottom:12px}
+.shbar{display:flex;align-items:center;gap:10px;margin:-4px 0 14px;font-size:13.5px;color:var(--mute)}.shbar span{flex:1;min-width:0}.shbar b{color:var(--ink)}
+.like{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:99px;background:var(--field);color:var(--ink);font-weight:700}
+.like.on{background:color-mix(in srgb,#e5484d 14%,var(--card));color:#e5484d}.like.on svg{fill:currentColor}.like.on b{color:#e5484d}
+.like.pop svg{animation:lkpop .45s var(--spring,ease)}@keyframes lkpop{0%{transform:scale(1)}40%{transform:scale(1.45)}100%{transform:scale(1)}}
+.warnbox{background:color-mix(in srgb,#f5a524 16%,var(--card));padding:10px 12px;border-radius:14px;margin:0 0 12px}
+.mfig{margin:0 0 14px;position:relative}.mfig .mealimg{margin:0}.mfig figcaption{position:absolute;left:10px;bottom:10px;max-width:calc(100% - 20px);font-size:10.5px;color:#fff;background:rgb(0 0 0/.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:3px 9px;border-radius:99px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cover{display:grid;place-items:center;aspect-ratio:16/10;border-radius:18px;background:var(--field) center/cover no-repeat;border:2px dashed var(--line);cursor:pointer;transition:opacity .2s}
+.cover .cvh{display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700;font-size:14px;color:var(--brand-d)}
+.cover.has{border:0;box-shadow:var(--sh)}.cover.has .cvh{background:rgb(0 0 0/.45);color:#fff;padding:8px 14px;border-radius:99px;flex-direction:row;font-size:13px;backdrop-filter:blur(8px)}.cover.has .cvh svg{width:18px;height:18px}
+.cover.ld{opacity:.5}
+.spin{display:inline-block;width:18px;height:18px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:spn .7s linear infinite;vertical-align:middle}@keyframes spn{to{transform:rotate(360deg)}}
 .dcard.sk b{height:14px;margin:12px;padding:0;border-radius:7px;background:var(--soft)}
 .sk,.dcard.sk i,.dcard.sk b{animation:skp 1.2s ease-in-out infinite}
 .sk{background:var(--soft)}
@@ -457,6 +471,8 @@ out:'<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l-5-5 5-5M5 12h11"/
 copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
 share:'<path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',
 trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+heart:'<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>',
+flag:'<path d="M5 21V4M5 4h12l-2.5 4L17 12H5"/>',
 cam:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>'};
 const ic=(n,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]||''}</svg>`;
 
@@ -717,8 +733,9 @@ if(t==='q'){const q=v.trim().toLowerCase(),en=FR_ING[q]||q;const [a,b]=await Pro
 else{const j=await mdb(url);list=j.meals||[]}
 list.forEach(m=>{if(m.strInstructions)MEAL[m.idMeal]=m});DC[key]={list:list.filter(m=>m.strCategory!=='Pork').slice(0,60)}}catch(e){DC[key]={err:1}}schedule()})()}
 const dKey=()=>ui.dq&&ui.dq.trim().length>1?'q:'+ui.dq.trim():(ui.dcat||'pop');
-function vDisc(){const src=ui.dsrc||'fr';const sw2=`<div class="seg seg2"><button class="${src==='fr'?'on':''}" data-a="dsrc" data-id="fr">🇫🇷 En français</button><button class="${src==='world'?'on':''}" data-a="dsrc" data-id="world">🌍 Du monde</button></div>`;
+function vDisc(){const src=ui.dsrc||'fr';const sw2=`<div class="seg seg2"><button class="${src==='fr'?'on':''}" data-a="dsrc" data-id="fr">🇫🇷 France</button><button class="${src==='share'?'on':''}" data-a="dsrc" data-id="share">🤝 Partage</button><button class="${src==='world'?'on':''}" data-a="dsrc" data-id="world">🌍 Monde</button></div>`;
 if(src==='fr')return sw2+vMetro();
+if(src==='share')return sw2+vShared();
 const key=dKey();loadDisc(key);const d=DC[key]||{};
 return sw2+`<label class="search">${ic('search',20)}<input id="dq" placeholder="Chercher : poulet, soupe, tajine…" value="${esc(ui.dq||'')}" enterkeyhint="search" autocomplete="off" aria-label="Chercher une recette"></label>
 <div class="chips">${DCH.map(([k,l])=>`<button class="${!ui.dq&&(ui.dcat||'pop')===k?'on':''}" data-a="dcat" data-id="${k}">${l}</button>`).join('')}</div>
@@ -738,8 +755,10 @@ const metOk=r=>{if(/cocktail/i.test((r.category&&(r.category.slug+' '+r.category
 const t=(r.title+' | '+(r.ingredients||[]).map(i=>i.ingredient).join(' | ')).toLowerCase().replace(/vinaigre de vins?/g,'vinaigre').replace(/gélatine[^|]*halal/g,'');return !RX_PORK.test(t)&&!RX_ALC.test(t)};
 const MCAT={'Desserts':['🍰','#f6a5b8'],'Poissons et fruits de mer':['🐟','#7fb6e8'],'Viandes':['🥩','#e8907a'],'Cuisine asiatique':['🥢','#f2b36b'],'Snacking':['🥪','#e6c36a'],'Cuisine italienne':['🍝','#9fd08f'],'Plats du jour':['🍲','#f0a96b'],'Pizzas':['🍕','#f28b6b'],"Plats d'hiver":['🥘','#c9a27e'],'Sauces':['🥣','#e7c88f'],'Cuisine végétale':['🥗','#8fd1a3'],'Fromages':['🧀','#f3d36b'],'Planches apéritives':['🫒','#b5c97a'],'Réceptions':['🎉','#c7a7f0'],'Burgers':['🍔','#e9a46f'],'Cuisine durable':['🌱','#86c98f']};
 const mcat=c=>MCAT[c]||['🍽️','#b8c4d6'];
-let MET=null,metState='';
-function loadMetro(){if(MET||metState==='loading')return;metState='loading';
+let MET=null,metState='',MIMG=null;
+const metImg=(r,big)=>{const x=MIMG&&MIMG[r.id];return x&&/^https:\/\/[a-z.]+\.wikimedia\.org\//.test(x.u)?(big?x.u.replace('/500px-','/960px-'):x.u):''};
+function loadMetImg(){if(MIMG)return;MIMG={};sb.from('metro_img').select('id,u,by').then(({data,error})=>{if(error){MIMG=null;return}(data||[]).forEach(x=>MIMG[x.id]=x);if(data&&data.length)schedule()},()=>{MIMG=null})}
+function loadMetro(){loadMetImg();if(MET||metState==='loading')return;metState='loading';
 fetch(METRO_URL).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{MET=d.filter(metOk).map(r=>({id:r.recipe_id,t:r.title,c:r.category.fr,s:+r.servings||4,m:(r.duration&&r.duration.minutes)||0,d:(r.difficulty&&r.difficulty.fr)||'',chef:r.chef||'',intro:r.intro||'',url:r.url||'',ing:(r.ingredients||[]).map(i=>({q:i.quantity||'',n:i.ingredient||'',sec:i.section||''})),st:(r.steps||[]).map(x=>({sec:x.section||'',t:x.text||''}))})).sort((a,b)=>a.t.localeCompare(b.t,'fr'));metState=''}).catch(()=>{metState='err'}).finally(schedule)}
 const fmtN=v=>{if(v>=100)return String(Math.round(v/5)*5);if(v>=10)return String(Math.round(v));const r=Math.round(v*10)/10;return String(r).replace('.',',')};
 function scaleQ(q,f){if(f===1||!q)return q;const m=String(q).trim().match(/^(\d+\/\d+|\d+(?:[.,]\d+)?)\s*(.*)$/);if(!m)return q;const v=m[1].includes('/')?(([a,b])=>a/b)(m[1].split('/').map(Number)):parseFloat(m[1].replace(',','.'));const metric=/^(g|gr|kg|mg|l|cl|ml|dl)\b/i.test(m[2]);let w=v*f;if(!metric){w=w<1?(w<.4?.25:w<.75?.5:1):Math.round(w*2)/2;const fr={'0.25':'¼','0.5':'½'}[String(w)];if(fr)return fr+(m[2]?' '+m[2]:'');if(w%1)return String(Math.floor(w))+'½'+(m[2]?' '+m[2]:'')}return fmtN(w)+(m[2]?(/^[a-zA-Zµ]{1,3}$/.test(m[2])?'':' ')+m[2]:'')}
@@ -752,12 +771,13 @@ let a=MET.filter(r=>(!cat||(cat==='fast'?r.m&&r.m<=30:r.c===cat))&&(!q||r.t.toLo
 const lim=ui.mlim||40;
 return `<label class="search">${ic('search',20)}<input id="mq" placeholder="Chercher un plat ou un ingrédient" value="${esc(ui.mq||'')}" autocomplete="off" aria-label="Chercher une recette"></label>
 <div class="chips"><button class="${!cat?'on':''}" data-a="mcat" data-id="">Toutes (${MET.length})</button><button class="${cat==='fast'?'on':''}" data-a="mcat" data-id="fast">⚡ Rapides</button>${cats.map(c=>`<button class="${cat===c?'on':''}" data-a="mcat" data-id="${esc(c)}">${mcat(c)[0]} ${esc(c)}</button>`).join('')}</div>
-${a.length?`<div class="dgrid">${a.slice(0,lim).map(r=>{const [e,col]=mcat(r.c);return `<button class="dcard mcard" data-a="metro" data-id="${esc(r.id)}" style="--mc:${col}"><i class="mart" aria-hidden="true"><em>${e}</em></i><b>${esc(r.t)}</b><span>${r.m?r.m+' min · ':''}${r.s} pers.${r.d?' · '+esc(r.d):''}</span></button>`}).join('')}</div>${a.length>lim?`<button class="btn ghost wide" data-a="mmore" style="margin-bottom:14px">Voir plus (${a.length-lim})</button>`:''}`
+${a.length?`<div class="dgrid">${a.slice(0,lim).map(r=>{const [e,col]=mcat(r.c);return `<button class="dcard mcard" data-a="metro" data-id="${esc(r.id)}" style="--mc:${col}">${metImg(r)?`<img src="${esc(metImg(r))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<i class=&quot;mart&quot;><em>${e}</em></i>'">`:`<i class="mart" aria-hidden="true"><em>${e}</em></i>`}<b>${esc(r.t)}</b><span>${r.m?r.m+' min · ':''}${r.s} pers.${r.d?' · '+esc(r.d):''}</span></button>`}).join('')}</div>${a.length>lim?`<button class="btn ghost wide" data-a="mmore" style="margin-bottom:14px">Voir plus (${a.length-lim})</button>`:''}`
 :`<div class="card">${empty('search','Aucune recette trouvée','Essaie un autre mot ou une autre catégorie.')}</div>`}
-<p class="credit">Recettes de chefs <a href="https://www.data.gouv.fr/datasets/recettes-de-chefs-pour-professionnels" target="_blank" rel="noopener">METRO France</a> (Licence Ouverte) · sans porc ni alcool</p>`}
+<p class="credit">Recettes de chefs <a href="https://www.data.gouv.fr/datasets/recettes-de-chefs-pour-professionnels" target="_blank" rel="noopener">METRO France</a> (Licence Ouverte) · sans porc ni alcool · photos d’illustration Wikimedia Commons</p>`}
 /* ── Import d'une recette par lien (relais Supabase « import-recipe ») ── */
 function recPreview(o){const ings=o.ingredients||[],st=o.steps||[];const saved=S.recipes.find(r=>r.src===o.src);
-openSheet(`${safeUrl(o.img)?`<img class="mealimg" src="${esc(safeUrl(o.img))}" referrerpolicy="no-referrer" alt="" onerror="this.remove()">`:o.art?`<div class="mealimg mart" style="--mc:${o.art[1]}"><em>${o.art[0]}</em></div>`:''}<h2>${esc(o.name)}</h2><div style="display:flex;gap:8px;flex-wrap:wrap;margin:-6px 0 12px">${(o.chips||[]).map(c=>`<span class="chip">${esc(c)}</span>`).join('')}</div>
+const art=o.art?`<div class="mealimg mart" style="--mc:${o.art[1]}"><em>${o.art[0]}</em></div>`:'';
+openSheet(`${safeUrl(o.img)?`<figure class="mfig"><img class="mealimg" src="${esc(safeUrl(o.img))}" referrerpolicy="no-referrer" alt="" onerror="this.parentNode.outerHTML=this.parentNode.dataset.art||''">${o.imgNote?`<figcaption>${o.imgNote}</figcaption>`:''}</figure>`:art}<h2>${esc(o.name)}</h2><div style="display:flex;gap:8px;flex-wrap:wrap;margin:-6px 0 12px">${(o.chips||[]).map(c=>`<span class="chip">${esc(c)}</span>`).join('')}</div>${o.extra||''}
 ${o.serv?`<div class="pstep"><b>Pour</b><div class="step"><button type="button" id="pm" aria-label="Moins de personnes">${ic('minus',18)}</button><b id="pn">${o.serv}</b><button type="button" id="pp" aria-label="Plus de personnes">${ic('plus',18)}</button></div><span>personne(s)</span></div>`:''}
 <b>Ingrédients</b><div id="ping" style="margin:6px 0 14px"></div>
 ${st.length?`<details class="instr" ${o.openSteps?'open':''}><summary>Préparation (${st.length} étape${st.length>1?'s':''})</summary><ol>${st.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></details>`:''}
@@ -767,8 +787,47 @@ let n=o.serv||0;const cur=()=>o.scale?o.scale(n):ings;
 const draw=()=>{sh.querySelector('#ping').innerHTML=cur().map(x=>`<div class="ing">${ic('check',16)}<span>${esc(x)}</span></div>`).join('')||'<p class="qty">Aucun ingrédient</p>';const pn=sh.querySelector('#pn');if(pn)pn.textContent=n};draw();
 const pm=sh.querySelector('#pm'),pp=sh.querySelector('#pp');if(pm){pm.onclick=()=>{if(n>1){n--;draw()}};pp.onclick=()=>{if(n<50){n++;draw()}}}
 sh.querySelector('#pclose').onclick=closeSheet;
-sh.querySelector('#psave').onclick=()=>{if(S.recipes.some(r=>r.src===o.src))return;put('recipes',uid(),{name:o.name,time:o.time||'',tag:o.tag||'',ingredients:cur(),steps:st.map((x,i)=>(i+1)+'. '+x).join('\n'),img:o.img||'',src:o.src,url:o.url||'',serv:n||''});const b=sh.querySelector('#psave');b.disabled=true;b.innerHTML=ic('check',18)+' Dans mon carnet';toast('Ajoutée à ton carnet de recettes')};
-sh.querySelector('#pshop').onclick=()=>{let k=0;cur().forEach(x=>{const p=parseQuick(x);if(addItem(p.name,p.qty,'main'))k++});closeSheet();toast(k?`${k} ingrédient${k>1?'s':''} ajouté${k>1?'s':''} aux courses`:'Déjà sur la liste')}})}
+sh.querySelector('#psave').onclick=()=>{if(S.recipes.some(r=>r.src===o.src))return;put('recipes',uid(),{name:o.name,time:o.time||'',tag:o.tag||'',ingredients:cur(),steps:st.map((x,i)=>(i+1)+'. '+x).join('\n'),img:o.saveImg??o.img??'',src:o.src,url:o.url||'',serv:n||''});const b=sh.querySelector('#psave');b.disabled=true;b.innerHTML=ic('check',18)+' Dans mon carnet';toast('Ajoutée à ton carnet de recettes')};
+sh.querySelector('#pshop').onclick=()=>{let k=0;cur().forEach(x=>{const p=parseQuick(x);if(addItem(p.name,p.qty,'main'))k++});closeSheet();toast(k?`${k} ingrédient${k>1?'s':''} ajouté${k>1?'s':''} aux courses`:'Déjà sur la liste')};
+const fg=sh.querySelector('.mfig');if(fg)fg.dataset.art=art;if(o.bind)o.bind(sh)})}
+/* ── Partage : recettes publiées par les foyers de l'app (modération : mots interdits côté serveur + signalements) ── */
+let SHR=null,shrState='',SHL=new Set(),SHAdm=false,shrAt=0;const shUrl={};
+async function shrSign(paths){const need=paths.filter(x=>x&&!shUrl[x]);if(!need.length)return;const {data}=await sb.storage.from('shared').createSignedUrls(need,21600);(data||[]).forEach(d=>{if(d.signedUrl&&d.path)shUrl[d.path]=d.signedUrl})}
+async function loadShared(force){if(shrState==='loading'||(!force&&SHR&&Date.now()-shrAt<60000))return;shrState='loading';
+try{const [a,b,c]=await Promise.all([sb.from('shared_recipes').select('id,user_id,author,name,tag,time,serv,ingredients,steps,photo,likes,reports,hidden,created_at').order('created_at',{ascending:false}).limit(400),sb.from('shared_likes').select('recipe_id'),SHR?Promise.resolve({data:SHAdm}):sb.rpc('am_admin')]);
+if(a.error)throw a.error;await shrSign((a.data||[]).map(r=>r.photo)).catch(()=>{});SHR=a.data||[];SHL=new Set((b.data||[]).map(x=>x.recipe_id));SHAdm=!!c.data;shrAt=Date.now();shrState=''}catch(e){shrState=SHR?'':'err'}schedule()}
+const shImg=r=>r.photo&&shUrl[r.photo]||'';
+const shArt=r=>mcat({Dessert:'Desserts',Poisson:'Poissons et fruits de mer','Végétarien':'Cuisine végétale',Rapide:'Snacking','Plat familial':'Plats du jour'}[r.tag]||r.tag);
+function vShared(){loadShared();
+if(!SHR)return shrState==='err'?`<div class="card">${empty('alert','Pas de connexion','Le partage a besoin d’internet.')}<button class="btn ghost wide" data-a="shretry">Réessayer</button></div>`:`<div class="dgrid">${'<div class="dcard sk"><i></i><b></b></div>'.repeat(4)}</div>`;
+const srt=ui.shs||'top',q=(ui.sq||'').trim().toLowerCase(),flagged=SHR.filter(r=>r.hidden&&r.user_id!==me);
+let a=srt==='mine'?SHR.filter(r=>r.user_id===me):srt==='flag'?flagged:SHR.filter(r=>!r.hidden);
+if(q)a=a.filter(r=>r.name.toLowerCase().includes(q)||(r.author||'').toLowerCase().includes(q)||(r.ingredients||[]).some(i=>i.toLowerCase().includes(q)));
+if(srt==='top')a=[...a].sort((x,y)=>y.likes-x.likes||String(y.created_at).localeCompare(String(x.created_at)));
+return `<button class="btn wide shnew" data-a="shareNew">${ic('share',18)} Partager une de mes recettes</button>
+<label class="search">${ic('search',20)}<input id="sq" placeholder="Chercher un plat, un ingrédient, une personne" value="${esc(ui.sq||'')}" autocomplete="off" aria-label="Chercher une recette partagée"></label>
+<div class="chips"><button class="${srt==='top'?'on':''}" data-a="shs" data-id="top">❤️ Populaires</button><button class="${srt==='new'?'on':''}" data-a="shs" data-id="new">✨ Récentes</button><button class="${srt==='mine'?'on':''}" data-a="shs" data-id="mine">👤 Mes partages</button>${SHAdm&&flagged.length?`<button class="${srt==='flag'?'on':''}" data-a="shs" data-id="flag">🚩 Signalées (${flagged.length})</button>`:''}</div>
+${a.length?`<div class="dgrid">${a.map(r=>{const [e,col]=shArt(r),u=shImg(r);return `<button class="dcard mcard shc" data-a="shOpen" data-id="${esc(r.id)}" style="--mc:${col}">${u?`<img src="${esc(u)}" alt="" loading="lazy">`:`<i class="mart" aria-hidden="true"><em>${e}</em></i>`}${r.hidden?'<em class="hid">Masquée</em>':''}<b>${esc(r.name)}</b><span>${esc(r.author||'Quelqu’un')}<i class="lk ${SHL.has(r.id)?'on':''}">${ic('heart',13)} ${r.likes}</i></span></button>`}).join('')}</div>`
+:`<div class="card">${empty('users',q?'Aucune recette trouvée':srt==='mine'?'Tu n’as rien partagé':'Pas encore de recette','Partage tes meilleurs plats : tous les foyers de l’app pourront les voir, les aimer et les ajouter à leur carnet.')}</div>`}
+<p class="credit">Recettes publiées par les familles de l’app · un problème ? touche 🚩 dans la recette</p>`}
+function shareForm(r){r=r||{};
+form({title:'Partager une recette',focus:!r.name,saveLabel:'Partager',asyncSave:1,values:{name:r.name||'',time:r.time||'',serv:r.serv||'',tag:r.tag||'',ingredients:r.ingredients||[],steps:r.steps||''},
+fields:[{type:'info',label:`<span class="hint">Visible par tous les foyers de l’app, avec ton prénom. Pas de gros mots ni de liens.</span>`},{k:'cover',label:'Photo du plat',type:'cover'},{k:'name',label:'Nom du plat',req:1},[{k:'time',label:'Temps (min)',type:'number'},{k:'serv',label:'Personnes',type:'number'}],{k:'tag',label:'Catégorie',list:['Rapide','Plat familial','Végétarien','Poisson','Dessert']},{k:'ingredients',label:'Ingrédients (un par ligne)',type:'lines',ph:'500 g farine\n3 œufs'},{k:'steps',label:'Préparation',type:'area'}],
+onSave:async o=>{if(!o.ingredients.length)throw new Error('Ajoute au moins un ingrédient');if(o.name.length<2)throw new Error('Nom trop court');
+let path=null;if(o.cover){path=`${me}/${crypto.randomUUID()}.jpg`;const {error}=await sb.storage.from('shared').upload(path,o.cover,{contentType:'image/jpeg'});if(error)throw error}
+const {data,error}=await sb.rpc('share_recipe',{p:{name:o.name.slice(0,80),tag:o.tag.slice(0,30),time:o.time?Math.round(o.time):'',serv:o.serv?Math.round(o.serv):'',ingredients:o.ingredients,steps:o.steps,photo:path}});
+if(error){if(path)sb.storage.from('shared').remove([path]).catch(()=>{});throw error}
+if(path&&o.coverUrl)shUrl[path]=o.coverUrl;if(r.id&&find('recipes',r.id))upd('recipes',r,{sharedId:data});
+ui.recTab='disc';ui.dsrc='share';ui.shs='mine';ui.sq='';toast('Recette partagée, merci !');if(location.hash!=='#recettes')location.hash='recettes';await loadShared(true)}})}
+function shareView(id){const r=SHR&&SHR.find(x=>x.id===id);if(!r)return;const mine=r.user_id===me,liked=SHL.has(r.id),n0=r.serv||0;
+const steps=String(r.steps||'').split('\n').map(x=>x.replace(/^\s*\d+[.)]\s*/,'').trim()).filter(Boolean);
+recPreview({name:r.name,art:shArt(r),img:shImg(r),saveImg:'',chips:[r.tag,r.time?r.time+' min':''].filter(Boolean),serv:n0,scale:n0?n=>r.ingredients.map(x=>scaleQ(x,n/n0)):null,ingredients:r.ingredients,steps,openSteps:1,tag:r.tag,time:r.time||'',src:'share:'+r.id,
+extra:`<div class="shbar"><button type="button" class="like ${liked?'on':''}" id="shlk" aria-pressed="${liked}">${ic('heart',18)} <b>${r.likes}</b></button><span>par <b>${esc(r.author||'Quelqu’un')}</b> · ${esc(fdate(String(r.created_at).slice(0,10),{day:'numeric',month:'short'}))}</span>${mine?'':`<button type="button" class="ib" id="shrp" aria-label="Signaler">${ic('flag',18)}</button>`}</div>${r.hidden?`<p class="hint warnbox">${mine?'Masquée après des signalements : seul toi la vois.':'Masquée après '+r.reports+' signalement'+(r.reports>1?'s':'')+'.'}</p>`:''}${mine||SHAdm?`<div class="acts">${SHAdm&&r.hidden?'<button type="button" class="btn ghost" id="shok">Remettre en ligne</button>':''}<button type="button" class="btn danger" id="shdel">${ic('trash',18)} ${mine?'Retirer le partage':'Supprimer'}</button></div>`:''}`,
+bind:sh=>{const lk=sh.querySelector('#shlk');lk.onclick=async()=>{if(r.hidden)return;const on=!SHL.has(r.id);SHL[on?'add':'delete'](r.id);r.likes+=on?1:-1;lk.classList.toggle('on',on);lk.setAttribute('aria-pressed',on);lk.querySelector('b').textContent=r.likes;if(on){lk.classList.remove('pop');void lk.offsetWidth;lk.classList.add('pop')}schedule();
+const {data,error}=await sb.rpc('toggle_like',{p_id:r.id});if(error){SHL[on?'delete':'add'](r.id);r.likes+=on?-1:1;toast(frErr(error))}else{r.likes=data.likes;data.liked?SHL.add(r.id):SHL.delete(r.id)}if(lk.isConnected){lk.classList.toggle('on',SHL.has(r.id));lk.querySelector('b').textContent=r.likes}schedule()};
+const rp=sh.querySelector('#shrp');if(rp)rp.onclick=()=>form({title:'Signaler cette recette ?',fields:[{type:'info',label:'Gros mots, photo choquante, publicité… Après 3 signalements, la recette est masquée pour tout le monde.'}],saveLabel:'Signaler',asyncSave:1,onSave:async()=>{const {error}=await sb.rpc('report_recipe',{p_id:r.id});if(error)throw error;toast('Merci, c’est signalé');loadShared(true)}});
+const dl=sh.querySelector('#shdel');if(dl)dl.onclick=()=>form({title:mine?'Retirer ce partage ?':'Supprimer cette recette ?',fields:[{type:'info',label:'Elle disparaîtra de « Partage ». Les foyers qui l’ont déjà dans leur carnet la gardent.'}],saveLabel:mine?'Retirer':'Supprimer',asyncSave:1,onSave:async()=>{const {data,error}=await sb.rpc('delete_shared',{p_id:r.id});if(error)throw error;if(data)sb.storage.from('shared').remove([data]).catch(()=>{});SHR=SHR.filter(x=>x.id!==r.id);S.recipes.filter(x=>x.sharedId===r.id).forEach(x=>upd('recipes',x,{sharedId:''}));toast(mine?'Partage retiré':'Recette supprimée');schedule()}});
+const ok=sh.querySelector('#shok');if(ok)ok.onclick=async()=>{const {error}=await sb.rpc('restore_shared',{p_id:r.id});if(error)return toast(frErr(error));closeSheet();toast('Remise en ligne');loadShared(true)}}})}
 function vRecettes(){
 const tab=ui.recTab||'mine';
 const seg=`<div class="seg"><button class="${tab==='mine'?'on':''}" data-a="recTab" data-id="mine">Mon carnet (${S.recipes.length})</button><button class="${tab==='disc'?'on':''}" data-a="recTab" data-id="disc">${ic('search',16)} Découvrir</button></div>`;
@@ -1011,12 +1070,13 @@ const end=()=>{if(!d)return;const D=d;d=null;if(D.mode!==1)return;const v=D.dy/M
 if(D.dy>120||(D.dy>40&&v>.6)){sh.style.transition='';closeSheet()}else{sh.style.transition='transform .35s cubic-bezier(.34,1.56,.64,1)';sh.style.transform='';sc.style.removeProperty('--k')}};
 sh.addEventListener('touchend',end);sh.addEventListener('touchcancel',end)}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
-function form({title,fields,values={},onSave,onDelete,focus,saveLabel='Enregistrer',deleteLabel='Supprimer'}){
+function form({title,fields,values={},onSave,onDelete,focus,saveLabel='Enregistrer',deleteLabel='Supprimer',asyncSave}){let COV=null;
 const fh=f=>{const v=values[f.k]??f.def??'';const lab=`<span>${f.label}</span>`;
 if(f.type==='pills')return `<div class="fld" role="radiogroup" aria-label="${esc(f.label)}"><span>${f.label}</span><div class="pills ${f.cls||''}">${f.options.map(([ov,ol])=>`<label><input type="radio" name="${f.k}" value="${esc(ov)}" ${String(ov)===String(v)?'checked':''}><span>${ol}</span></label>`).join('')}</div></div>`;
 if(f.type==='select')return `<label class="fld">${lab}<select name="${f.k}">${f.options.map(o=>{const [ov,ol]=Array.isArray(o)?o:[o,o];return `<option value="${esc(ov)}" ${String(ov)===String(v)?'selected':''}>${esc(ol)}</option>`}).join('')}</select></label>`;
 if(f.type==='lines'||f.type==='area')return `<label class="fld">${lab}<textarea name="${f.k}" placeholder="${esc(f.ph||'')}">${esc(Array.isArray(v)?v.join('\n'):v)}</textarea></label>`;
 if(f.type==='info')return `<p style="margin:0 0 14px">${f.label}</p>`;
+if(f.type==='cover')return `<div class="fld"><span>${f.label}</span><label class="cover" id="cov"><input type="file" accept="image/*" hidden><span class="cvh">${ic('cam',26)}Ajouter une photo</span></label></div>`;
 if(f.type==='photos')return `<div class="fld"><span>${f.label}</span><div class="phs" id="phs"></div><input type="file" id="phin" accept="image/*,application/pdf" multiple hidden></div>`;
 return `<label class="fld">${lab}<input name="${f.k}" type="${f.type||'text'}" ${f.type==='number'?'inputmode="decimal" step="any"':''} ${f.list?'list="dl-'+f.k+'"':''} value="${esc(v)}" placeholder="${esc(f.ph||'')}" ${f.req?'required':''} autocomplete="off">${f.list?`<datalist id="dl-${f.k}">${f.list.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`:''}</label>`};
 const row=f=>Array.isArray(f)?`<div class="two">${f.map(fh).join('')}</div>`:fh(f);
@@ -1028,14 +1088,16 @@ if(focus){const i=fm.querySelector('input,textarea');i&&setTimeout(()=>i.focus()
 s.querySelector('#scan').onclick=closeSheet;
 if(onDelete)s.querySelector('#sdel').onclick=()=>{closeSheet();onDelete()};
 const phf=allF.find(f=>f.type==='photos');if(phf)phInit(values[phf.k]);
-fm.onsubmit=e=>{e.preventDefault();if(!onSave)return;if(PHS&&PHS.list.some(x=>x.ld))return toast('Attends la fin de l’envoi de la photo');const o={};allF.filter(f=>f.k).forEach(f=>{if(f.type==='photos'){o[f.k]=PHS?PHS.list.filter(x=>x.path).map(x=>x.path):(values[f.k]||[]);return}let v=fm.elements[f.k].value;if(f.type==='number')v=num(v);if(f.type==='lines')v=v.split('\n').map(x=>x.trim()).filter(Boolean);if(typeof v==='string')v=v.trim();o[f.k]=v});if(PHS){const P=PHS;PHS=null;sheetClose=null;if(P.removed.length)sb.storage.from('papers').remove(P.removed).catch(()=>{})}closeSheet();onSave(o)};
+const cov=s.querySelector('#cov');if(cov)cov.querySelector('input').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;cov.classList.add('ld');try{const b=await shrink(f,1200,.75);if(b.size>1e6)throw new Error('Photo trop lourde');COV={blob:b,url:URL.createObjectURL(b)};cov.style.backgroundImage=`url("${COV.url}")`;cov.classList.add('has')}catch(er){toast(frErr(er))}cov.classList.remove('ld')};
+fm.onsubmit=e=>{e.preventDefault();if(!onSave)return;if(PHS&&PHS.list.some(x=>x.ld))return toast('Attends la fin de l’envoi de la photo');const o={};allF.filter(f=>f.k).forEach(f=>{if(f.type==='cover'){o[f.k]=COV&&COV.blob;o[f.k+'Url']=COV&&COV.url;return}if(f.type==='photos'){o[f.k]=PHS?PHS.list.filter(x=>x.path).map(x=>x.path):(values[f.k]||[]);return}let v=fm.elements[f.k].value;if(f.type==='number')v=num(v);if(f.type==='lines')v=v.split('\n').map(x=>x.trim()).filter(Boolean);if(typeof v==='string')v=v.trim();o[f.k]=v});
+if(asyncSave){const b=fm.querySelector('.acts .btn:not(.ghost):not(.danger)');if(b.disabled)return;const t=b.innerHTML;b.disabled=true;b.innerHTML='<i class="spin"></i>';Promise.resolve().then(()=>onSave(o)).then(()=>{if(b.isConnected)closeSheet()},er=>{b.disabled=false;b.innerHTML=t;toast(frErr(er))});return}if(PHS){const P=PHS;PHS=null;sheetClose=null;if(P.removed.length)sb.storage.from('papers').remove(P.removed).catch(()=>{})}closeSheet();onSave(o)};
 });
 }
 let PHS=null;const urlCache={};
 async function signUrls(paths){const need=paths.filter(p=>!urlCache[p]);if(!need.length)return;const {data}=await sb.storage.from('papers').createSignedUrls(need,3600);(data||[]).forEach(d=>{if(d.signedUrl&&d.path)urlCache[d.path]=d.signedUrl})}
 const isPdf=x=>!!(x.pdf||/\.pdf$/i.test(x.path||''));
 function phDraw(){const box=$('#phs');if(!box||!PHS)return;box.innerHTML=PHS.list.map((x,i)=>{const pdf=isPdf(x),u=pdf?x.thumb:(x.url||urlCache[x.path]);return `<div class="pht ${x.ld?'ld':''} ${pdf?'pdf':''} ${pdf&&!u?'noimg':''}" data-i="${i}" style="${u?`background-image:url(&quot;${esc(u)}&quot;)`:''}">${pdf&&!u?ic('file',26):''}${pdf&&!x.ld?`<span class="pb">PDF${x.pages?' · '+x.pages+' p.':''}</span>`:''}${x.ld?'':`<button type="button" class="x" data-x="${i}" aria-label="Retirer">×</button>`}</div>`}).join('')+`<button type="button" class="phadd" id="phbtn">${ic('cam',24)}Photo</button><button type="button" class="phadd" id="scbtn">${ic('file',24)}Scanner</button>`}
-function shrink(file){return new Promise((ok,ko)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):ko(new Error('Image illisible')),'image/jpeg',.72)};im.onerror=()=>{URL.revokeObjectURL(u);ko(new Error('Image illisible'))};im.src=u})}
+function shrink(file,mx=1600,ql=.72){return new Promise((ok,ko)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,mx/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):ko(new Error('Image illisible')),'image/jpeg',ql)};im.onerror=()=>{URL.revokeObjectURL(u);ko(new Error('Image illisible'))};im.src=u})}
 async function phUpload(P,x,blob,ext,type){const path=`${hid}/${uid()}.${ext}`;const {error}=await sb.storage.from('papers').upload(path,blob,{contentType:type});if(error)throw error;x.path=path;urlCache[path]=x.url;P.added.push(path);if(PHS!==P)sb.storage.from('papers').remove([path]).catch(()=>{});x.ld=0}
 async function phAdd(files){const P=PHS;for(const f of files){if(PHS!==P)return;const pdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name||'');const x={ld:1,url:'',pdf};P.list.push(x);phDraw();
 try{if(pdf){if(f.size>8e6)throw new Error('PDF trop lourd (8 Mo maximum)');x.url=URL.createObjectURL(f);await phUpload(P,x,f,'pdf','application/pdf')}else{const b=await shrink(f);x.url=URL.createObjectURL(b);phDraw();await phUpload(P,x,b,'jpg','image/jpeg')}}
@@ -1198,12 +1260,17 @@ addRecipe:()=>ACT.editRecipe(null),
 editRecipe:id=>{const r=id&&find('recipes',id);form({title:r?'Modifier la recette':'Nouvelle recette',focus:!r,values:r||{},fields:[{k:'name',label:'Nom du plat',req:1},[{k:'time',label:'Temps (min)',type:'number'},{k:'tag',label:'Catégorie',ph:'ex : Rapide',list:['Rapide','Plat familial','Végétarien','Poisson','Dessert']}],{k:'ingredients',label:'Ingrédients (un par ligne)',type:'lines',ph:'500 g viande hachée\n2 oignons\n1 boîte tomates'},{k:'steps',label:'Préparation',type:'area'}],
 onSave:o=>r?upd('recipes',r,o):put('recipes',uid(),o),onDelete:r?()=>removeWithUndo('recipes',r,'Recette'):null})},
 recTab:id=>{ui.recTab=id;render()},
+shs:id=>{ui.shs=id;render()},
+shretry:()=>{shrState='';loadShared(true);render()},
+shOpen:id=>shareView(id),
+shareNew:()=>{const mine=S.recipes.filter(r=>!r.src).sort((a,b)=>a.name.localeCompare(b.name,'fr'));if(!mine.length)return shareForm(null);
+openSheet(`<h2>Quelle recette partager ?</h2><div class="list">${mine.map(r=>`<button class="item rec" data-id="${esc(r.id)}"><span class="txt"><span class="t">${esc(r.name)}</span><span class="s">${r.sharedId?'<span class="chip">Déjà partagée</span>':''}<span>${(r.ingredients||[]).length} ingrédient${(r.ingredients||[]).length>1?'s':''}</span></span></span>${ic('next',18)}</button>`).join('')}</div><div class="acts"><button class="btn ghost" id="shc">Annuler</button><button class="btn" id="shw">${ic('plus',18)} Une nouvelle</button></div><p class="hint">Seules tes propres recettes peuvent être partagées (pas celles importées d’un site).</p>`,sh=>{sh.querySelector('#shc').onclick=closeSheet;sh.querySelector('#shw').onclick=()=>shareForm(null);sh.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>shareForm(find('recipes',b.dataset.id)))})},
 dsrc:id=>{ui.dsrc=id;render()},
 mcat:id=>{ui.mcat=id;ui.mlim=40;render()},
 mmore:()=>{ui.mlim=(ui.mlim||40)+40;render()},
 mretry:()=>{metState='';render()},
 metro:id=>{const r=MET&&MET.find(x=>x.id===id);if(!r)return;const n0=r.s>6?4:r.s;
-recPreview({name:r.t,art:mcat(r.c),chips:[r.c,r.m?r.m+' min':'',r.d,r.chef?'Chef '+r.chef:''].filter(Boolean),serv:n0,scale:n=>metIngs(r,n),ingredients:metIngs(r,n0),steps:r.st.map(x=>x.t),tag:r.c,time:r.m||'',src:'metro:'+r.id,url:r.url,credit:'Recette METRO France · data.gouv.fr (Licence Ouverte)'})},
+const wi=MIMG&&MIMG[r.id];recPreview({name:r.t,art:mcat(r.c),img:metImg(r,1),saveImg:metImg(r),imgNote:wi?'Photo d’illustration'+(wi.by?' · '+esc(wi.by):'')+' · Wikimedia Commons':'',chips:[r.c,r.m?r.m+' min':'',r.d,r.chef?'Chef '+r.chef:''].filter(Boolean),serv:n0,scale:n=>metIngs(r,n),ingredients:metIngs(r,n0),steps:r.st.map(x=>x.t),tag:r.c,time:r.m||'',src:'metro:'+r.id,url:r.url,credit:'Recette METRO France · data.gouv.fr (Licence Ouverte)'})},
 importLink:()=>{openSheet(`<h2>Importer une recette</h2><p class="hint">Copie le lien d’une recette (Marmiton, 750g, Cuisine AZ, un blog…) puis colle-le ici. L’app récupère le nom, la photo, les ingrédients et les étapes.</p>
 <form id="ilf"><label class="fld"><span>Lien de la recette</span><input id="ilink" type="url" inputmode="url" placeholder="https://…" autocomplete="off" autocapitalize="off" required></label><p class="err" id="ilerr" hidden></p>
 <div class="acts"><button type="button" class="btn ghost" id="ilpaste">Coller</button><button class="btn" id="ilgo">Importer</button></div></form>`,sh=>{
@@ -1235,8 +1302,8 @@ recipe:id=>{const r=find('recipes',id);if(!r)return;
 openSheet(`${safeUrl(r.img)?`<img class="mealimg" src="${esc(safeUrl(r.img))}" referrerpolicy="no-referrer" alt="">`:''}<h2>${esc(r.name)}</h2><div style="display:flex;gap:8px;flex-wrap:wrap;margin:-6px 0 12px">${r.time?`<span class="chip">${ic('clock',14)} ${esc(r.time)} min</span>`:''}${r.tag?`<span class="chip">${esc(r.tag)}</span>`:''}</div>
 <b>Ingrédients</b><div style="margin:6px 0 14px">${(r.ingredients||[]).map(x=>`<div class="ing">${ic('check',16)}<span>${esc(x)}</span></div>`).join('')||'<p class="qty">Aucun ingrédient noté</p>'}</div>
 ${r.steps?`<b>Préparation</b><p style="white-space:pre-wrap;margin:6px 0 14px">${esc(r.steps)}</p>`:''}
-<div class="acts"><button class="btn" id="ra">${ic('cart',20)} Aux courses</button><button class="btn ghost" id="rm">${ic('cal',20)} Au menu</button></div>${safeUrl(r.url)?`<a class="link" href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener">Voir la recette d’origine</a>`:''}<div class="acts"><button class="btn ghost" id="re">${ic('edit',18)} Modifier</button><button class="btn ghost" id="rc">Fermer</button></div>`,s=>{
-s.querySelector('#rc').onclick=closeSheet;
+<div class="acts"><button class="btn" id="ra">${ic('cart',20)} Aux courses</button><button class="btn ghost" id="rm">${ic('cal',20)} Au menu</button></div>${safeUrl(r.url)?`<a class="link" href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener">Voir la recette d’origine</a>`:''}<div class="acts"><button class="btn ghost" id="re">${ic('edit',18)} Modifier</button>${r.src?'':`<button class="btn ghost" id="rsh">${ic('share',18)} ${r.sharedId?'Repartager':'Partager'}</button>`}<button class="btn ghost" id="rc">Fermer</button></div>`,s=>{
+s.querySelector('#rc').onclick=closeSheet;const rsh=s.querySelector('#rsh');if(rsh)rsh.onclick=()=>shareForm(r);
 s.querySelector('#re').onclick=()=>ACT.editRecipe(id);
 s.querySelector('#ra').onclick=()=>{let n=0;(r.ingredients||[]).forEach(x=>{const p=parseQuick(x);if(addItem(p.name,p.qty,'main'))n++});closeSheet();toast(n?`${n} ingrédient${n>1?'s':''} ajouté${n>1?'s':''} aux courses`:'Déjà sur la liste')};
 s.querySelector('#rm').onclick=()=>form({title:`Mettre « ${r.name} » au menu`,values:{date:today(),slot:'soir'},fields:[[{k:'date',label:'Jour',type:'date',req:1},{k:'slot',label:'Repas',type:'select',options:[['midi','Midi'],['soir','Soir']]}]],onSave:o=>{put('menu',o.date+'_'+o.slot,{date:o.date,slot:o.slot,dish:r.name,recipeId:r.id});toast(`Au menu ${fdate(o.date)}`)}});
@@ -1293,7 +1360,7 @@ else if(id==='createf'){const {data,error}=await sb.rpc('create_household',{p_na
 }catch(err){authErr=frErr(err)}
 busy=false;render();
 });
-document.addEventListener('input',e=>{if(e.target.form&&e.target.form.id==='authf'){if(e.target.name==='email')authEmail=e.target.value;if(e.target.name==='name')authName=e.target.value}if(e.target.id==='qa')ui.qa=e.target.value;if(e.target.id==='td')ui.td=e.target.value;if(e.target.id==='rq'){ui.q=e.target.value;render()}if(e.target.id==='mq'){ui.mq=e.target.value;ui.mlim=40;clearTimeout(dTimer);dTimer=setTimeout(render,250)}if(e.target.id==='dq'){ui.dq=e.target.value;clearTimeout(dTimer);dTimer=setTimeout(render,450)}if(e.target.classList.contains('codein'))e.target.value=e.target.value.toUpperCase()});
+document.addEventListener('input',e=>{if(e.target.form&&e.target.form.id==='authf'){if(e.target.name==='email')authEmail=e.target.value;if(e.target.name==='name')authName=e.target.value}if(e.target.id==='qa')ui.qa=e.target.value;if(e.target.id==='td')ui.td=e.target.value;if(e.target.id==='rq'){ui.q=e.target.value;render()}if(e.target.id==='sq'){ui.sq=e.target.value;clearTimeout(dTimer);dTimer=setTimeout(render,250)}if(e.target.id==='mq'){ui.mq=e.target.value;ui.mlim=40;clearTimeout(dTimer);dTimer=setTimeout(render,250)}if(e.target.id==='dq'){ui.dq=e.target.value;clearTimeout(dTimer);dTimer=setTimeout(render,450)}if(e.target.classList.contains('codein'))e.target.value=e.target.value.toUpperCase()});
 let entT;const enter=()=>{const m=$('#main'),tp=$('#top');m.classList.remove('enter');tp.classList.remove('anim');void m.offsetWidth;m.classList.add('enter');tp.classList.add('anim');setTimeout(()=>tp.classList.remove('anim'),700);clearTimeout(entT);entT=setTimeout(()=>m.classList.remove('enter'),900)};
 addEventListener('hashchange',()=>{ui.q='';closeSheet();render();scrollTo(0,0);enter()});
 
